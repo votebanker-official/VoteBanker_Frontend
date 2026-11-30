@@ -1249,14 +1249,14 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
                                       child:
                                           _saving
                                               ? const SizedBox(
-                                                width: 22,
-                                                height: 22,
-                                                child:
-                                                    CircularProgressIndicator(
-                                                      strokeWidth: 2.4,
-                                                      color: Colors.white,
-                                                    ),
-                                              )
+                                                    width: 22,
+                                                    height: 22,
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                          strokeWidth: 2.4,
+                                                          color: Colors.white,
+                                                        ),
+                                                  )
                                               : Text(l10n.saveAndContinue),
                                     ),
                                   ),

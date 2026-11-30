@@ -1,8 +1,4 @@
-import 'dart:convert';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
 /// Compact skip control shared by the mobile and web layouts.
 ///
@@ -21,50 +17,6 @@ class CircularSkipButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
     final size = buttonWidth;
-    // #region agent log
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!context.mounted) return;
-      final binding = WidgetsBinding.instance.runtimeType.toString();
-      if (binding.contains('Test')) return;
-      final box = context.findRenderObject();
-      if (box is! RenderBox || !box.hasSize || !box.attached) return;
-      final origin = box.localToGlobal(Offset.zero);
-      final screen = MediaQuery.sizeOf(context);
-      final payload = <String, Object?>{
-        'sessionId': '3f8cb7',
-        'hypothesisId': 'A-B-D',
-        'location': 'circular_skip_button.dart',
-        'message': 'skip layout',
-        'timestamp': DateTime.now().millisecondsSinceEpoch,
-        'data': {
-          'route': ModalRoute.of(context)?.settings.name,
-          'kIsWeb': kIsWeb,
-          'width': size,
-          'height': buttonHeight,
-          'paintedWidth': box.size.width,
-          'paintedHeight': box.size.height,
-          'left': origin.dx,
-          'top': origin.dy,
-          'rightGap': screen.width - (origin.dx + box.size.width),
-          'screenWidth': screen.width,
-          'screenHeight': screen.height,
-        },
-      };
-      http
-          .post(
-            Uri.parse(
-              'http://127.0.0.1:7337/ingest/75959716-472f-4d0f-8b88-2b7d19c8618c',
-            ),
-            headers: const {
-              'Content-Type': 'application/json',
-              'X-Debug-Session-Id': '3f8cb7',
-            },
-            body: jsonEncode(payload),
-          )
-          .timeout(const Duration(milliseconds: 400))
-          .then((_) {}, onError: (_) {});
-    });
-    // #endregion
     return Semantics(
       button: true,
       enabled: enabled,

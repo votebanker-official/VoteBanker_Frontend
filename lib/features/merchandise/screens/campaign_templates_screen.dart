@@ -29,7 +29,11 @@ import 'merchandise_design_screen.dart';
 /// One campaign product at a time. A signed-in leader's party symbol and
 /// profile photo are drawn on the product. Guests see the product only.
 class CampaignTemplatesScreen extends StatefulWidget {
-  const CampaignTemplatesScreen({this.service, this.products, super.key});
+  const CampaignTemplatesScreen({
+    this.service,
+    this.products,
+    super.key,
+  });
 
   final MerchandiseService? service;
   final List<MerchandiseProduct>? products;
@@ -290,13 +294,14 @@ class _CampaignTemplatesScreenState extends State<CampaignTemplatesScreen> {
         signedIn && identity.loaded && !identity.hasPhoto
             ? 'Add your profile photo on your profile to print it on this product.'
             : null;
-
     return Scaffold(
       backgroundColor:
           palette.isDark ? palette.background : const Color(0xFFF4F7FB),
       body: Stack(
         children: [
           SafeArea(
+            top: true,
+            bottom: false,
             child: Column(
               children: [
                 Padding(
@@ -311,8 +316,13 @@ class _CampaignTemplatesScreenState extends State<CampaignTemplatesScreen> {
                       ),
                       const Spacer(),
                       const ThemeToggle(),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       const LanguageSelector(),
+                      const SizedBox(width: 6),
+                      CircularSkipButton(
+                        onPressed: () =>
+                            AppRouter.open(context, AppRoutes.ready),
+                      ),
                     ],
                   ),
                 ),
@@ -336,7 +346,6 @@ class _CampaignTemplatesScreenState extends State<CampaignTemplatesScreen> {
                         onQuantity: (value) => _setQuantity(product, value),
                         onDesign: () => _open(product),
                         onBook: () => _book(product),
-                        onSkip: () => AppRouter.open(context, AppRoutes.ready),
                         onPrevious: index == 0 ? null : () => _go(index - 1),
                         onNext:
                             index == _products.length - 1
@@ -372,7 +381,6 @@ class _ProductShowcase extends StatelessWidget {
     required this.onQuantity,
     required this.onDesign,
     required this.onBook,
-    required this.onSkip,
     this.party,
     this.photo,
     this.prompt,
@@ -392,7 +400,6 @@ class _ProductShowcase extends StatelessWidget {
   final ValueChanged<int> onQuantity;
   final VoidCallback onDesign;
   final VoidCallback onBook;
-  final VoidCallback onSkip;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
 
@@ -412,16 +419,12 @@ class _ProductShowcase extends StatelessWidget {
             wide ? 28 : 16,
             wide ? 8 : 6,
           ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1040),
-              child: Column(
-                children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: CircularSkipButton(onPressed: onSkip),
-                  ),
-                  const SizedBox(height: 4),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1040),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 4),
                   Text.rich(
                     TextSpan(
                       style: TextStyle(
@@ -458,7 +461,7 @@ class _ProductShowcase extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   _PageDots(count: total, index: index),
-                  SizedBox(height: wide ? 10 : 8),
+                  SizedBox(height: wide ? 6 : 5),
                   Expanded(
                     child: _ProductStage(
                       product: product,
@@ -469,7 +472,7 @@ class _ProductShowcase extends StatelessWidget {
                       onNext: onNext,
                     ),
                   ),
-                  SizedBox(height: wide ? 12 : 8),
+                  SizedBox(height: wide ? 8 : 6),
                   Text(
                     product.name,
                     textAlign: TextAlign.center,
@@ -660,6 +663,7 @@ class _ProductStage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final wide = MediaQuery.sizeOf(context).width >= 800;
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -677,7 +681,10 @@ class _ProductStage extends StatelessWidget {
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 56, vertical: 12),
+              padding: EdgeInsets.symmetric(
+                horizontal: wide ? 48 : 12,
+                vertical: 8,
+              ),
               child: SizedBox.expand(
                 key: ValueKey('merchProductArt-${product.slug}'),
                 child: PersonalizedMerchandiseView(

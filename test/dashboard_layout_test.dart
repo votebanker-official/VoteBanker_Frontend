@@ -15,7 +15,11 @@ void main() {
 
   for (final size in const [
     Size(320, 740),
+    Size(360, 780),
+    Size(375, 812),
     Size(390, 844),
+    Size(412, 915),
+    Size(440, 900),
     Size(768, 1024),
     Size(1024, 800),
     Size(1280, 800),
@@ -119,7 +123,7 @@ void main() {
           );
           expect(tester.takeException(), isNull);
           if (size.width < 960) {
-            await tester.tap(find.byIcon(Icons.menu));
+            await tester.tap(find.byKey(const Key('dashboard-menu-trigger')));
             await tester.pumpAndSettle();
             expect(
               find.descendant(

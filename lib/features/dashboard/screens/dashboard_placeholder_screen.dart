@@ -6,6 +6,7 @@ import '../../../app/localization/app_localizations.dart';
 import '../../../app/routing/app_router.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/widgets/language_selector.dart';
+import '../../../core/widgets/mobile_bottom_nav.dart';
 import '../../../core/widgets/theme_toggle.dart';
 import '../../../core/utils/person_name.dart';
 import '../../admin/admin_access.dart';
@@ -101,6 +102,20 @@ class _DashboardPlaceholderScreenState
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 960;
+        if (!wide) {
+          return _MobileDashboard(
+            scaffoldKey: _scaffoldKey,
+            colors: colors,
+            greeting:
+                name.isEmpty ? l10n.welcomeTitle : l10n.welcomeBack(name),
+            subtitle: l10n.dashboardSubtitle,
+            status: l10n.line('dashCampaignActive'),
+            photo: draft.photoBytes,
+            modules: modules,
+            sidebar: sidebar,
+            l10n: l10n,
+          );
+        }
         return Scaffold(
           key: _scaffoldKey,
           backgroundColor: colors.page,
@@ -704,14 +719,16 @@ class _Overview extends StatelessWidget {
         '12,500',
         '12%',
         const Color(0xFF2563EB),
+        Icons.groups,
       ),
-      _Stat(l10n.line('dashEngaged'), '8,200', '15%', const Color(0xFF7C3AED)),
-      _Stat(l10n.line('dashReach'), '2.5M', '20%', const Color(0xFF10B981)),
+      _Stat(l10n.line('dashEngaged'), '8,200', '15%', const Color(0xFF7C3AED), Icons.trending_up),
+      _Stat(l10n.line('dashReach'), '2.5M', '20%', const Color(0xFF10B981), Icons.campaign),
       _Stat(
         l10n.line('dashEngagementRate'),
         '95%',
         '5%',
         const Color(0xFFF97316),
+        Icons.emoji_events,
       ),
     ];
     return DecoratedBox(
@@ -781,7 +798,25 @@ class _Overview extends StatelessWidget {
             const SizedBox(height: 8),
             SizedBox(
               height: chartHeight,
-              child: CustomPaint(painter: _ReachPainter(colors.accent)),
+              child:
+                  MediaQuery.sizeOf(context).width < 960
+                      ? Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          CustomPaint(
+                            painter: _ChartGridPainter(
+                              colors.isDark
+                                  ? colors.border
+                                  : const Color(0xFFD7E3F0),
+                              colors.muted,
+                            ),
+                          ),
+                          CustomPaint(
+                            painter: _ReachPainter(colors.accent, inset: 28),
+                          ),
+                        ],
+                      )
+                      : CustomPaint(painter: _ReachPainter(colors.accent)),
             ),
           ],
         ),
@@ -791,12 +826,13 @@ class _Overview extends StatelessWidget {
 }
 
 class _Stat {
-  const _Stat(this.label, this.value, this.change, this.color);
+  const _Stat(this.label, this.value, this.change, this.color, this.icon);
 
   final String label;
   final String value;
   final String change;
   final Color color;
+  final IconData icon;
 }
 
 class _StatTile extends StatelessWidget {
@@ -850,10 +886,44 @@ class _StatTile extends StatelessWidget {
   }
 }
 
+class _ChartGridPainter extends CustomPainter {
+  const _ChartGridPainter(this.grid, this.label);
+
+  final Color grid;
+  final Color label;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint =
+        Paint()
+          ..color = grid
+          ..strokeWidth = 1;
+    const marks = ['15K', '10K', '5K', '0'];
+    for (var i = 0; i < marks.length; i++) {
+      final y = size.height * (i / (marks.length - 1));
+      canvas.drawLine(Offset(28, y), Offset(size.width, y), paint);
+      final painter = TextPainter(
+        text: TextSpan(
+          text: marks[i],
+          style: TextStyle(color: label, fontSize: 10),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: 26);
+      painter.paint(canvas, Offset(0, (y - painter.height / 2).clamp(0, size.height - painter.height)));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ChartGridPainter oldDelegate) {
+    return oldDelegate.grid != grid || oldDelegate.label != label;
+  }
+}
+
 class _ReachPainter extends CustomPainter {
-  const _ReachPainter(this.color);
+  const _ReachPainter(this.color, {this.inset = 0});
 
   final Color color;
+  final double inset;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -874,7 +944,8 @@ class _ReachPainter extends CustomPainter {
     final path = Path();
     final shape = Path();
     for (var i = 0; i < points.length; i++) {
-      final x = size.width * (i / (points.length - 1));
+      final x =
+          inset + (size.width - inset) * (i / (points.length - 1));
       final y = size.height * points[i];
       if (i == 0) {
         path.moveTo(x, y);
@@ -886,6 +957,7 @@ class _ReachPainter extends CustomPainter {
       }
     }
     shape.lineTo(size.width, size.height);
+    shape.lineTo(inset, size.height);
     shape.close();
     canvas.drawPath(shape, fill);
     canvas.drawPath(path, line);
@@ -893,7 +965,9 @@ class _ReachPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) {
-    return oldDelegate is! _ReachPainter || oldDelegate.color != color;
+    return oldDelegate is! _ReachPainter ||
+        oldDelegate.color != color ||
+        oldDelegate.inset != inset;
   }
 }
 
@@ -1099,3 +1173,903 @@ class _SidebarFooter extends StatelessWidget {
     );
   }
 }
+
+class _MobileDashboard extends StatefulWidget {
+  const _MobileDashboard({
+    required this.scaffoldKey,
+    required this.colors,
+    required this.greeting,
+    required this.subtitle,
+    required this.status,
+    required this.photo,
+    required this.modules,
+    required this.sidebar,
+    required this.l10n,
+  });
+
+  final GlobalKey<ScaffoldState> scaffoldKey;
+  final DashboardColors colors;
+  final String greeting;
+  final String subtitle;
+  final String status;
+  final Uint8List? photo;
+  final List<_Module> modules;
+  final Widget Function({VoidCallback? onNavigate}) sidebar;
+  final AppLocalizations l10n;
+
+  @override
+  State<_MobileDashboard> createState() => _MobileDashboardState();
+}
+
+class _MobileDashboardState extends State<_MobileDashboard> {
+  String? _currentRoute = AppRoutes.dashboard;
+
+  void _open(BuildContext context, String? route) {
+    if (route == null || route == AppRoutes.dashboard) return;
+    final current = ModalRoute.of(context)?.settings.name;
+    if (current == route) return;
+    if (mounted) setState(() => _currentRoute = route);
+    AppRouter.open(context, route);
+  }
+
+  String? _routeFor(_Module module) {
+    if (module.route != null) return module.route;
+    if (module.icon == Icons.person_outline) return AppRoutes.myPortfolio;
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: widget.scaffoldKey,
+      backgroundColor: widget.colors.page,
+      drawer: Drawer(
+        backgroundColor: widget.colors.sidebar,
+        child: SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  tooltip:
+                      MaterialLocalizations.of(context).closeButtonTooltip,
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: Icon(Icons.close, color: widget.colors.text),
+                ),
+              ),
+              Expanded(
+                child: widget.sidebar(
+                  onNavigate: () => Navigator.of(context).pop(),
+                ),
+              ),
+              const Divider(height: 1),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(12, 8, 12, 8),
+                child: Row(
+                  children: [
+                    ThemeToggle(diameter: 40),
+                    SizedBox(width: 8),
+                    Flexible(child: LanguageSelector(compact: true)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  _MobileHeader(
+                    colors: widget.colors,
+                    photo: widget.photo,
+                    onMenu: () => widget.scaffoldKey.currentState
+                        ?.openDrawer(),
+                    onProfile: () =>
+                        _open(context, AppRoutes.myPortfolio),
+                  ),
+                  Expanded(
+                    child: ListView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                      children: [
+                        _MobileWelcome(
+                          colors: widget.colors,
+                          greeting: widget.greeting,
+                          subtitle: widget.subtitle,
+                          status: widget.status,
+                          photo: widget.photo,
+                        ),
+                        const SizedBox(height: 22),
+                        _SectionLabel(
+                          colors: widget.colors,
+                          title: 'Your Workspace',
+                        ),
+                        const SizedBox(height: 12),
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics:
+                              const NeverScrollableScrollPhysics(),
+                          itemCount: widget.modules.length,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            mainAxisExtent: 76,
+                          ),
+                          itemBuilder: (context, index) {
+                            final module = widget.modules[index];
+                            return _MobileWorkspaceCard(
+                              colors: widget.colors,
+                              module: module,
+                              tone: _workspaceTones[
+                                  index % _workspaceTones.length],
+                              onTap: () =>
+                                  _open(context, _routeFor(module)),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        _MobileEngageBanner(
+                          colors: widget.colors,
+                          message:
+                              'Your campaign is active — keep your community engaged',
+                          action: widget.l10n.line('dashStartCampaign'),
+                          onStart: () =>
+                              _open(context, AppRoutes.merchandise),
+                        ),
+                        const SizedBox(height: 22),
+                        _MobileCampaignSection(
+                          colors: widget.colors,
+                          l10n: widget.l10n,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          MobileBottomNav(
+            colors: widget.colors,
+            onOpen: (route) => _open(context, route),
+            currentRoute: _currentRoute,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const _workspaceTones = <Color>[
+  Color(0xFF2563EB),
+  Color(0xFF16A34A),
+  Color(0xFF7C3AED),
+  Color(0xFF7C3AED),
+  Color(0xFF0D9488),
+  Color(0xFF2563EB),
+  Color(0xFF4F46E5),
+  Color(0xFF64748B),
+];
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel({required this.colors, required this.title});
+
+  final DashboardColors colors;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 16,
+          decoration: BoxDecoration(
+            color: colors.accent,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: colors.text,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MobileHeader extends StatelessWidget {
+  const _MobileHeader({
+    required this.colors,
+    required this.photo,
+    required this.onMenu,
+    required this.onProfile,
+  });
+
+  final DashboardColors colors;
+  final Uint8List? photo;
+  final VoidCallback onMenu;
+  final VoidCallback onProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              key: const Key('dashboard-menu-trigger'),
+              onTap: onMenu,
+              borderRadius: BorderRadius.circular(12),
+              child: Row(
+                children: [
+                  ClipOval(
+                    child: Image.asset(
+                      AppAssets.logo,
+                      width: 34,
+                      height: 34,
+                      fit: BoxFit.cover,
+                      semanticLabel: l10n.appName,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.appName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: colors.text,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(
+                Icons.notifications_none,
+                color: colors.isDark ? Colors.white : colors.text,
+                size: 26,
+              ),
+              Positioned(
+                right: -1,
+                top: -1,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEF4444),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: colors.page, width: 1.4),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 12),
+          InkWell(
+            onTap: onProfile,
+            customBorder: const CircleBorder(),
+            child: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: colors.isDark
+                      ? const Color(0xFF334155)
+                      : const Color(0xFFD6E2F0),
+                ),
+              ),
+              child: CircleAvatar(
+                radius: 16,
+                backgroundColor: colors.accentSoft,
+                backgroundImage: photo == null ? null : MemoryImage(photo!),
+                child: photo == null
+                    ? Icon(Icons.person, size: 18, color: colors.accent)
+                    : null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MobileWelcome extends StatelessWidget {
+  const _MobileWelcome({
+    required this.colors,
+    required this.greeting,
+    required this.subtitle,
+    required this.status,
+    required this.photo,
+  });
+
+  final DashboardColors colors;
+  final String greeting;
+  final String subtitle;
+  final String status;
+  final Uint8List? photo;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = colors.isDark;
+    final heading = dark ? Colors.white : const Color(0xFF0E1726);
+    final sub = dark ? const Color(0xFFE2E8F0) : const Color(0xFF3E5168);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: dark
+                ? const [
+                    Color(0xFF1D4ED8),
+                    Color(0xFF1E40AF),
+                    Color(0xFF0B1F3A),
+                  ]
+                : const [
+                    Color(0xFFDCEBFF),
+                    Color(0xFFEAF3FF),
+                    Color(0xFFF7FBFF),
+                  ],
+          ),
+        ),
+        child: SizedBox(
+          height: 158,
+          child: Stack(
+            children: [
+              const Positioned.fill(child: CustomPaint(painter: _BannerArtPainter())),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 18, 96, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      greeting,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: heading,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 22,
+                        height: 1.15,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: sub, fontSize: 13, height: 1.3),
+                    ),
+                    const Spacer(),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF16A34A),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.check_circle,
+                              color: Colors.white,
+                              size: 14,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                status,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                right: 18,
+                top: 36,
+                child: photo == null
+                    ? CircleAvatar(
+                        radius: 34,
+                        backgroundColor: dark
+                            ? const Color(0xFF1E293B)
+                            : Colors.white,
+                        child: Icon(
+                          Icons.person,
+                          color: colors.accent,
+                          size: 32,
+                        ),
+                      )
+                    : ClipOval(
+                        child: Image.memory(
+                          photo!,
+                          width: 68,
+                          height: 68,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BannerArtPainter extends CustomPainter {
+  const _BannerArtPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final saffron = Paint()
+      ..color = const Color(0xFFFF8A1E).withValues(alpha: 0.85)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 18
+      ..strokeCap = StrokeCap.round;
+    final white = Paint()
+      ..color = Colors.white.withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 10
+      ..strokeCap = StrokeCap.round;
+    final green = Paint()
+      ..color = const Color(0xFF1F9D55).withValues(alpha: 0.8)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 16
+      ..strokeCap = StrokeCap.round;
+    final right = size.width - 8;
+    canvas.drawLine(
+      Offset(right - 70, 18),
+      Offset(right + 10, size.height * 0.42),
+      saffron,
+    );
+    canvas.drawLine(
+      Offset(right - 54, 28),
+      Offset(right + 16, size.height * 0.55),
+      white,
+    );
+    canvas.drawLine(
+      Offset(right - 40, 40),
+      Offset(right + 8, size.height * 0.7),
+      green,
+    );
+    final skyline = Paint()..color = const Color(0xFF1E3A8A).withValues(alpha: 0.18);
+    final base = size.height - 8;
+    for (final building in const [
+      [0.46, 18.0, 10.0],
+      [0.52, 28.0, 8.0],
+      [0.58, 16.0, 14.0],
+      [0.66, 34.0, 12.0],
+      [0.74, 22.0, 16.0],
+      [0.84, 40.0, 18.0],
+    ]) {
+      final x = size.width * building[0];
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x, base - building[1], building[2], building[1]),
+          const Radius.circular(2),
+        ),
+        skyline,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _MobileWorkspaceCard extends StatelessWidget {
+  const _MobileWorkspaceCard({
+    required this.colors,
+    required this.module,
+    required this.tone,
+    required this.onTap,
+  });
+
+  final DashboardColors colors;
+  final _Module module;
+  final Color tone;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled =
+        module.route != null || module.icon == Icons.person_outline;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(18),
+        child: Ink(
+          decoration: BoxDecoration(
+            color: colors.isDark ? const Color(0xFF121A27) : Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: colors.isDark
+                  ? const Color(0xFF243044)
+                  : const Color(0xFFEDF2F7),
+            ),
+            boxShadow: colors.isDark
+                ? null
+                : const [
+                    BoxShadow(
+                      color: Color(0x120F2744),
+                      blurRadius: 16,
+                      offset: Offset(0, 6),
+                    ),
+                  ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: tone.withValues(alpha: colors.isDark ? 0.22 : 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Icon(module.icon, size: 18, color: tone),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    module.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.text,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+                Icon(Icons.chevron_right, size: 18, color: colors.muted),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MobileEngageBanner extends StatelessWidget {
+  const _MobileEngageBanner({
+    required this.colors,
+    required this.message,
+    required this.action,
+    required this.onStart,
+  });
+
+  final DashboardColors colors;
+  final String message;
+  final String action;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.isDark ? const Color(0xFF101826) : const Color(0xFFF3F8FF),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: colors.isDark
+              ? const Color(0xFF1F8A4C)
+              : const Color(0xFFD7E7FA),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        child: Row(
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFEDD5),
+                shape: BoxShape.circle,
+              ),
+              child: const SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(
+                  Icons.campaign,
+                  color: Color(0xFFF97316),
+                  size: 22,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: colors.text,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  height: 1.3,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Tooltip(
+              message: action,
+              child: Material(
+                color: colors.accent,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onStart,
+                  child: const SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Icon(
+                      Icons.chevron_right,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MobileCampaignSection extends StatelessWidget {
+  const _MobileCampaignSection({required this.colors, required this.l10n});
+
+  final DashboardColors colors;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final stats = [
+      _Stat(
+        l10n.line('dashTotalVoters'),
+        '12,500',
+        '12%',
+        const Color(0xFF3B82F6),
+        Icons.groups,
+      ),
+      _Stat(
+        l10n.line('dashEngaged'),
+        '8,200',
+        '15%',
+        const Color(0xFF7C3AED),
+        Icons.trending_up,
+      ),
+      _Stat(
+        l10n.line('dashReach'),
+        '2.5M',
+        '20%',
+        const Color(0xFF10B981),
+        Icons.campaign,
+      ),
+      _Stat(
+        l10n.line('dashEngagementRate'),
+        '95%',
+        '5%',
+        const Color(0xFFF97316),
+        Icons.emoji_events,
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SectionLabel(colors: colors, title: l10n.line('dashOverview')),
+        const SizedBox(height: 12),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: stats.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            mainAxisExtent: 112,
+          ),
+          itemBuilder: (context, index) => _MobileMetricCard(
+            colors: colors,
+            stat: stats[index],
+          ),
+        ),
+        const SizedBox(height: 22),
+        Row(
+          children: [
+            Expanded(
+              child: _SectionLabel(
+                colors: colors,
+                title: 'Campaign Activity',
+              ),
+            ),
+            const SizedBox(width: 8),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.isDark ? const Color(0xFF172033) : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: colors.isDark
+                      ? const Color(0xFF243044)
+                      : const Color(0xFFE6EDF5),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.calendar_today, size: 12, color: colors.muted),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n.line('dashLast30'),
+                      style: TextStyle(color: colors.muted, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.isDark ? const Color(0xFF101826) : Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: colors.isDark
+                  ? const Color(0xFF243044)
+                  : const Color(0xFFEDF2F7),
+            ),
+          ),
+          child: const SizedBox(
+            height: 168,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(8, 12, 12, 8),
+              child: _MobileChart(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MobileMetricCard extends StatelessWidget {
+  const _MobileMetricCard({required this.colors, required this.stat});
+
+  final DashboardColors colors;
+  final _Stat stat;
+
+  @override
+  Widget build(BuildContext context) {
+    final background = colors.isDark
+        ? Color.alphaBlend(
+            stat.color.withValues(alpha: 0.22),
+            const Color(0xFF101826),
+          )
+        : Color.alphaBlend(stat.color.withValues(alpha: 0.14), Colors.white);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(stat.icon, color: stat.color, size: 22),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    stat.value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.text,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              stat.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: colors.muted, fontSize: 12),
+            ),
+            const Spacer(),
+            if (stat.change.isNotEmpty)
+              Text(
+                '↑ ${stat.change}',
+                style: TextStyle(
+                  color: colors.isDark
+                      ? const Color(0xFF4ADE80)
+                      : const Color(0xFF16A34A),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MobileChart extends StatelessWidget {
+  const _MobileChart();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = DashboardColors.of(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        CustomPaint(
+          painter: _ChartGridPainter(
+            colors.isDark ? const Color(0xFF243044) : const Color(0xFFE2E8F0),
+            colors.muted,
+          ),
+        ),
+        CustomPaint(painter: _ReachPainter(colors.accent, inset: 30)),
+      ],
+    );
+  }
+}
+

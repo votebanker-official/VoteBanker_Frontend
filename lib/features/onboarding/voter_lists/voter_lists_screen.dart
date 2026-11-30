@@ -33,7 +33,11 @@ class VoterListsScreen extends StatelessWidget {
                   wide: wide,
                   onSkip:
                       () =>
-                          AppRouter.open(context, AppRoutes.campaignTemplates),
+                          AppRouter.open(
+                            context,
+                            AppRoutes.campaignTemplates,
+                            arguments: false,
+                          ),
                 ),
                 Expanded(
                   child: SingleChildScrollView(

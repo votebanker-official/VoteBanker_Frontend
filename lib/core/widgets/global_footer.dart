@@ -528,7 +528,7 @@ class _MobileNavigationBar extends StatelessWidget {
       id: 'campaigns',
       label: 'Campaigns',
       icon: Icons.campaign_outlined,
-      route: AppRoutes.campaignManagement,
+      route: AppRoutes.campaignTemplates,
     ),
     _MobileNavigationItemData(
       id: 'profile',
@@ -551,14 +551,14 @@ class _MobileNavigationBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(horizontalMargin, 6, horizontalMargin, 6),
+        padding: EdgeInsets.fromLTRB(horizontalMargin, 4, horizontalMargin, 4),
         child: AnimatedContainer(
           key: const Key('mobile-bottom-nav'),
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeInOut,
           height:
               (MediaQuery.sizeOf(context).width * 0.2)
-                  .clamp(92.0, 116.0)
+                  .clamp(72.0, 92.0)
                   .toDouble(),
           decoration: BoxDecoration(
             color: background,
@@ -640,11 +640,11 @@ class _MobileNavigationButton extends StatelessWidget {
                         (context, animatedColor, _) => Icon(
                           item.icon,
                           key: Key('mobile-nav-icon-${item.id}'),
-                          size: 28,
+                          size: 24,
                           color: animatedColor,
                         ),
                   ),
-                  const SizedBox(height: 7),
+                  const SizedBox(height: 5),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 2),
                     child: AnimatedDefaultTextStyle(
@@ -666,9 +666,9 @@ class _MobileNavigationButton extends StatelessWidget {
                           textAlign: TextAlign.center,
                         ),
                       ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 3),
                   SizedBox(
                     height: 3,
                     child: Center(

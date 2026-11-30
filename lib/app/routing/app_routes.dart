@@ -91,7 +91,7 @@ abstract final class AppRoutes {
     dashboard,
     vrmRecords,
     website,
-    campaignManagement,
+    campaignTemplates,
     myPortfolio,
   };
 
@@ -113,7 +113,7 @@ abstract final class AppRoutes {
       dashboard => 0,
       vrmRecords => 1,
       website => 2,
-      campaignManagement => 3,
+      campaignTemplates => 3,
       myPortfolio => 4,
       _ => null,
     };

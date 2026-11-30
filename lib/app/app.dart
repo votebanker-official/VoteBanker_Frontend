@@ -229,10 +229,13 @@ class _AppRouteObserver extends NavigatorObserver {
     final name = route?.settings.name;
     if (name == null) return;
     final normalized = AppRouter.normalizeRouteName(name);
+    final args = route!.settings.arguments;
+    final hideNav = args is bool && args == false;
     final showsMobileNavigation =
+        !hideNav &&
         AppRoutes.showsMobileNavigation(normalized) &&
         (normalized != AppRoutes.website ||
-            route!.settings.arguments == AppRoutes.mobileNavigationArgument);
+            args == AppRoutes.mobileNavigationArgument);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_disposed) return;
       activeRouteName.value = normalized;

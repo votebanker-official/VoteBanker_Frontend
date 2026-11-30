@@ -36,7 +36,11 @@ class ReadyScreen extends StatelessWidget {
                   tooltip: l10n.back,
                   onPressed:
                       () =>
-                          AppRouter.back(context, AppRoutes.campaignTemplates),
+                          AppRouter.open(
+                            context,
+                            AppRoutes.campaignTemplates,
+                            arguments: false,
+                          ),
                   style: IconButton.styleFrom(
                     foregroundColor: context.palette.text,
                     fixedSize: const Size(48, 48),
