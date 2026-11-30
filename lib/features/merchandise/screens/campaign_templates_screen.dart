@@ -989,35 +989,171 @@ class _PageArrow extends StatefulWidget {
   State<_PageArrow> createState() => _PageArrowState();
 }
 
-class _PageArrowState extends State<_PageArrow> {
+class _PageArrowState extends State<_PageArrow> with TickerProviderStateMixin {
+  late final AnimationController _pulseController;
+  late final AnimationController _emphasisController;
+  var _reduceMotion = false;
   var _hover = false;
+  var _pressed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 750),
+    );
+    _emphasisController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.of(context).disableAnimations;
+    if (_reduceMotion) {
+      _pulseController
+        ..stop()
+        ..value = 0.5;
+      _emphasisController
+        ..stop()
+        ..value = _hover || _pressed ? 1 : 0;
+    } else {
+      if (!_pulseController.isAnimating) {
+        _pulseController.repeat(reverse: true);
+      }
+      _updateEmphasis();
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    _emphasisController.dispose();
+    super.dispose();
+  }
+
+  void _updateEmphasis() {
+    if (_reduceMotion) {
+      _emphasisController.value = _hover || _pressed ? 1 : 0;
+    } else if (_hover || _pressed) {
+      _emphasisController.forward();
+    } else {
+      _emphasisController.reverse();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: AnimatedContainer(
-        key: ValueKey('merchArrow-${widget.direction}'),
-        duration: const Duration(milliseconds: 160),
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(
-          color: _hover ? const Color(0xFF1D4ED8) : const Color(0xFF1E40AF),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x401E3A8A),
-              blurRadius: _hover ? 16 : 10,
-              offset: const Offset(0, 4),
+      onEnter: (_) {
+        _hover = true;
+        _updateEmphasis();
+      },
+      onExit: (_) {
+        _hover = false;
+        _updateEmphasis();
+      },
+      child: Listener(
+        onPointerDown: (_) {
+          _pressed = true;
+          _updateEmphasis();
+        },
+        onPointerUp: (_) {
+          _pressed = false;
+          _updateEmphasis();
+        },
+        onPointerCancel: (_) {
+          _pressed = false;
+          _updateEmphasis();
+        },
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_pulseController, _emphasisController]),
+          child: AnimatedContainer(
+            key: ValueKey('merchArrow-${widget.direction}'),
+            duration: const Duration(milliseconds: 160),
+            width: 52,
+            height: 52,
+            decoration: const BoxDecoration(
+              color: Color(0xFF1E40AF),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x401E3A8A),
+                  blurRadius: 10,
+                  offset: Offset(0, 4),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: IconButton(
-          onPressed: widget.onPressed,
-          iconSize: 26,
-          splashRadius: 26,
-          icon: Icon(widget.icon, color: Colors.white, size: 26),
+            child: IconButton(
+              onPressed: widget.onPressed,
+              iconSize: 26,
+              splashRadius: 26,
+              icon: Icon(widget.icon, color: Colors.white, size: 26),
+            ),
+          ),
+          builder: (context, arrow) {
+            final pulse = _pulseController.value;
+            final emphasis = _emphasisController.value;
+            final intensity =
+                0.2 + pulse * (0.28 + emphasis * 0.22) + emphasis * 0.5;
+            const blue = Color(0xFF3B82F6);
+            final ringDecoration = BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: blue.withValues(alpha: 0.15 + intensity * 0.34),
+                width: 2,
+              ),
+              gradient: RadialGradient(
+                colors: [
+                  blue.withValues(alpha: 0.17 + intensity * 0.23),
+                  blue.withValues(alpha: 0.04 + intensity * 0.12),
+                  Colors.transparent,
+                ],
+                stops: const [0.28, 0.68, 1],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: blue.withValues(alpha: 0.08 + intensity * 0.15),
+                  blurRadius: 15 + intensity * 12,
+                  spreadRadius: 2 + intensity * 3,
+                ),
+                BoxShadow(
+                  color: blue.withValues(alpha: 0.04 + intensity * 0.08),
+                  blurRadius: 8,
+                  spreadRadius: 1,
+                ),
+              ],
+            );
+
+            return SizedBox(
+              width: 52,
+              height: 52,
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  IgnorePointer(
+                    child: AnimatedScale(
+                      key: ValueKey('merchArrowRingScale-${widget.direction}'),
+                      scale: 2,
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeOutCubic,
+                      child: Container(
+                        key: ValueKey('merchArrowRing-${widget.direction}'),
+                        width: 52,
+                        height: 52,
+                        decoration: ringDecoration,
+                      ),
+                    ),
+                  ),
+                  arrow!,
+                ],
+              ),
+            );
+          },
         ),
       ),
     );

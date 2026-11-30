@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -354,6 +355,249 @@ void main() {
     expect(find.text('ready-destination'), findsOneWidget);
   });
 
+  testWidgets(
+    'campaign arrows glow and remain touch navigable on phone and tablet viewports',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        _app(
+          CampaignTemplatesScreen(
+            products: campaignTemplateProducts.take(2).toList(),
+            service: MerchandiseService(baseUrls: const ['http://127.0.0.1:9']),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<AnimatedScale>(
+              find.byKey(const ValueKey('merchArrowRingScale-next')),
+            )
+            .scale,
+        2,
+      );
+
+      final ring = find.byKey(const ValueKey('merchArrowRing-next'));
+      var ringDecoration =
+          tester.widget<Container>(ring).decoration! as BoxDecoration;
+      expect(ringDecoration.gradient, isA<RadialGradient>());
+      final restingGlow =
+          (ringDecoration.gradient! as RadialGradient).colors.first.a;
+      expect(restingGlow, greaterThan(0));
+
+      final press = await tester.startGesture(
+        tester.getCenter(find.byKey(const ValueKey('merchArrow-next'))),
+        kind: PointerDeviceKind.touch,
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      ringDecoration =
+          tester.widget<Container>(ring).decoration! as BoxDecoration;
+      expect(
+        (ringDecoration.gradient! as RadialGradient).colors.first.a,
+        greaterThan(restingGlow),
+      );
+      await press.up();
+      await tester.pumpAndSettle();
+      expect(find.text(campaignTemplateProducts[1].name), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('merchArrow-previous')));
+      await tester.pumpAndSettle();
+      expect(find.text(campaignTemplateProducts.first.name), findsOneWidget);
+
+      tester.view.physicalSize = const Size(820, 1180);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<AnimatedScale>(
+              find.byKey(const ValueKey('merchArrowRingScale-next')),
+            )
+            .scale,
+        2,
+      );
+      await tester.tap(find.byKey(const ValueKey('merchArrow-next')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<AnimatedScale>(
+              find.byKey(const ValueKey('merchArrowRingScale-previous')),
+            )
+            .scale,
+        2,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'both campaign carousel arrows glow on hover without changing size',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1100);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        _app(
+          CampaignTemplatesScreen(
+            products: campaignTemplateProducts.take(2).toList(),
+            service: MerchandiseService(baseUrls: const ['http://127.0.0.1:9']),
+          ),
+          targetPlatform: TargetPlatform.windows,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+
+      Future<void> expectHoveredArrow(String direction, IconData icon) async {
+        final arrow = find.byKey(ValueKey('merchArrow-$direction'));
+        final ring = find.byKey(ValueKey('merchArrowRing-$direction'));
+        final ringScale = find.byKey(
+          ValueKey('merchArrowRingScale-$direction'),
+        );
+        final idleDecoration =
+            tester.widget<Container>(ring).decoration! as BoxDecoration;
+        final idleGlow =
+            (idleDecoration.gradient! as RadialGradient).colors.first.a;
+        await mouse.moveTo(tester.getCenter(arrow));
+        await tester.pump(const Duration(milliseconds: 320));
+
+        expect(tester.getSize(arrow), const Size(52, 52));
+        expect(tester.getSize(ring), const Size(52, 52));
+        expect(tester.widget<AnimatedScale>(ringScale).scale, 2);
+        final buttonDecoration =
+            tester.widget<AnimatedContainer>(arrow).decoration!
+                as BoxDecoration;
+        expect(buttonDecoration.color, const Color(0xFF1E40AF));
+        expect(
+          tester
+              .widget<Icon>(
+                find.descendant(of: arrow, matching: find.byIcon(icon)),
+              )
+              .color,
+          Colors.white,
+        );
+        final ringDecoration =
+            tester.widget<Container>(ring).decoration! as BoxDecoration;
+        expect(ringDecoration.border, isNotNull);
+        expect(
+          (ringDecoration.gradient! as RadialGradient).colors.first.a,
+          greaterThan(idleGlow),
+        );
+      }
+
+      await expectHoveredArrow('next', Icons.chevron_right);
+      await tester.tap(find.byKey(const ValueKey('merchArrow-next')));
+      await tester.pumpAndSettle();
+      await expectHoveredArrow('previous', Icons.chevron_left);
+
+      await mouse.moveTo(Offset.zero);
+      await tester.pump(const Duration(milliseconds: 320));
+      final ring = find.byKey(const ValueKey('merchArrowRing-previous'));
+      expect(
+        tester
+            .widget<AnimatedScale>(
+              find.byKey(const ValueKey('merchArrowRingScale-previous')),
+            )
+            .scale,
+        2,
+      );
+      final restingDecoration =
+          tester.widget<Container>(ring).decoration! as BoxDecoration;
+      expect(restingDecoration.gradient, isA<RadialGradient>());
+      await tester.tap(find.byKey(const ValueKey('merchArrow-previous')));
+      await tester.pumpAndSettle();
+      expect(find.text(campaignTemplateProducts.first.name), findsOneWidget);
+      await mouse.removePointer();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('campaign arrow glow completes a smooth 1.5-second pulse', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _app(
+        CampaignTemplatesScreen(
+          products: campaignTemplateProducts.take(2).toList(),
+          service: MerchandiseService(baseUrls: const ['http://127.0.0.1:9']),
+        ),
+        animateArrowGlow: true,
+      ),
+    );
+
+    final ring = find.byKey(const ValueKey('merchArrowRing-next'));
+    double glowOpacity() {
+      final decoration =
+          tester.widget<Container>(ring).decoration! as BoxDecoration;
+      return (decoration.gradient! as RadialGradient).colors.first.a;
+    }
+
+    final initialGlow = glowOpacity();
+    await tester.pump(const Duration(milliseconds: 375));
+    expect(glowOpacity(), greaterThan(initialGlow));
+    await tester.pump(const Duration(milliseconds: 1125));
+    expect(glowOpacity(), closeTo(initialGlow, 0.01));
+  });
+
+  testWidgets('hover smoothly increases and then restores the arrow glow', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _app(
+        CampaignTemplatesScreen(
+          products: campaignTemplateProducts.take(2).toList(),
+          service: MerchandiseService(baseUrls: const ['http://127.0.0.1:9']),
+        ),
+        targetPlatform: TargetPlatform.windows,
+        animateArrowGlow: true,
+      ),
+    );
+
+    final ring = find.byKey(const ValueKey('merchArrowRing-next'));
+    double glowOpacity() {
+      final decoration =
+          tester.widget<Container>(ring).decoration! as BoxDecoration;
+      return (decoration.gradient! as RadialGradient).colors.first.a;
+    }
+
+    final idleGlow = glowOpacity();
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(
+      tester.getCenter(find.byKey(const ValueKey('merchArrow-next'))),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    final risingGlow = glowOpacity();
+    expect(risingGlow, greaterThan(idleGlow));
+    await tester.pump(const Duration(milliseconds: 120));
+    final hoveredGlow = glowOpacity();
+    expect(hoveredGlow, greaterThan(risingGlow));
+
+    await mouse.moveTo(Offset.zero);
+    await tester.pump(const Duration(milliseconds: 1));
+    await mouse.removePointer();
+    await tester.pump(const Duration(milliseconds: 1499));
+    expect(glowOpacity(), lessThan(hoveredGlow));
+    expect(glowOpacity(), greaterThan(0));
+  });
+
   testWidgets('every merchandise product keeps its own quantity', (
     tester,
   ) async {
@@ -566,6 +810,8 @@ Widget _app(
   Widget home, {
   Map<String, WidgetBuilder> routes = const {},
   ThemeController? themeController,
+  TargetPlatform? targetPlatform,
+  bool animateArrowGlow = false,
 }) {
   final theme = themeController ?? ThemeController();
   return ThemeScope(
@@ -576,8 +822,8 @@ Widget _app(
         valueListenable: theme,
         builder: (context, themeMode, _) {
           return MaterialApp(
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
+            theme: AppTheme.light().copyWith(platform: targetPlatform),
+            darkTheme: AppTheme.dark().copyWith(platform: targetPlatform),
             themeMode: themeMode,
             locale: const Locale('en'),
             localizationsDelegates: const [
@@ -589,6 +835,13 @@ Widget _app(
             supportedLocales: AppLocalizations.supportedLocales,
             routes: routes,
             home: home,
+            builder:
+                (context, child) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(disableAnimations: !animateArrowGlow),
+                  child: child!,
+                ),
           );
         },
       ),
