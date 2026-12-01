@@ -272,20 +272,21 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen> {
                             icon: Icon(Icons.menu, color: colors.accent),
                           ),
                         ),
-                      Expanded(
-                        child:
-                            _loading
-                                ? const Center(
-                                  child: CircularProgressIndicator(),
-                                )
-                                : ListView(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    16,
-                                    12,
-                                    16,
-                                    28,
-                                  ),
-                                  children: [
+Expanded(
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: _loading
+                            ? const Center(child: CircularProgressIndicator())
+                            : ListView(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  12,
+                                  16,
+                                  28,
+                                ),
+                                children: [
                                     Row(
                                       children: [
                                         IconButton(
@@ -486,12 +487,13 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen> {
                                         );
                                       },
                                     ),
-                                  ],
+],
                                 ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
