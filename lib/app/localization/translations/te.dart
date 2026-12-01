@@ -871,4 +871,35 @@ const teTranslations = <String, String>{
       'Choose a date and time. The post is saved only if the server accepts it.',
   'teamCardBody':
       'Manage your team members, assign roles, and track their progress.',
+  'blueTikLead': 'మీ',
+  'blueTikAccent': 'బ్లూ టిక్ సహాయం',
+  'blueTikSubtitle':
+      'మీ సోషియల్ అకౌంట్లను వెరిఫై చేసి, ఫాలోవേഴ్స్‌తో విశ్వాసాన్ని పెంచుకోండి.',
+  'blueTikVerifiedOn': '{platform}-లో Веרిఫై చేయండి',
+  'blueTikBookNow': 'ఇప్పుడు బుక్ చేయండి',
+  'blueTikBundle': 'మూడు బ్లూ టిక్‌లను పొందండి',
+  'blueTikSkip': 'ఇప్పుడు స్కిప్ చేయండి',
+  'blueTikDisclaimer':
+      'ఈ ధరలు VOTE BANKER సహాయ చార్జులు. ప్లాట్ఫారమ్ సబ్స్క్రిప్షన్ ఫీజు, అర్హత మరియు అనుమతి వేరుగా ఉంటాయి. బ్లూ టిక్ గారంటీ లేదు.',
+  'blueTikFormTitle': 'వెరిఫికేషన్ సహాయ రిక్వెస్ట్',
+  'blueTikSelected': 'ఎంచుకున్న సేవ',
+  'blueTikLeaderName': 'నాయకుడు పేరు',
+  'blueTikMobile': 'మొబైల్ నంబర్',
+  'blueTikEmail': 'ఇమెయిల్',
+  'blueTikProfileUrl': '{platform} ప్రొఫైల్ URL',
+  'blueTikSubmit': 'రిక్వెస్ట్ సబ్మిట్ చేయండి',
+  'blueTikSaving': 'దయచేసి వేచివుందండి...',
+  'blueTikSaveFailed': 'రిక్వెస్ట్ సేవ్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.',
+  'blueTikNameRequired': 'నాయకుడు పేరు నమోదు చేయండి.',
+  'blueTikMobileInvalid': 'సరైన మొబైల్ నంబర్ నమోదు చేయండి.',
+  'blueTikEmailInvalid': 'సరైన ఇమెయిల్ అడ్రెస్ నమోదు చేయండి.',
+  'blueTikUrlInvalid': 'https:// দিয়ে ప్రారంభమయ్యే ప్రొఫైల్ URL నమోదు చేయండి.',
+  'blueTikConfirmTitle': 'రిక్వెస్ట్ సబ్మిట్ అయింది',
+  'blueTikConfirmBody': 'మనం మీ {service} ({price}) కు వినతినిmpires.',
+  'blueTikStatusPending': 'ప్లాట్ఫారమ్ సమీక్ష నిరీక్షణ',
+  'blueTikPendingNote':
+      'ప్లాట్ఫారమ్ వెరిఫికేషన్‌నుтвер్ధించలేదు. VOTE BANKER బ్లూ టిక్ ఇవ్వలేము లేదా గారంటీ ఇవ్వలేము.',
+  'blueTikDone': 'అవსానం',
+  'blueTikAssistanceNote':
+      'సహాయ చార్జు మాత్రమే. ఇది బ్లూ టిక్ అనుమతిని లేదా గుర్తింపును ఇవ్వదు.',
 };

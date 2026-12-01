@@ -876,4 +876,35 @@ const mlTranslations = <String, String>{
       'Choose a date and time. The post is saved only if the server accepts it.',
   'teamCardBody':
       'Manage your team members, assign roles, and track their progress.',
+  'blueTikLead': 'നിങ്ങളുടെ',
+  'blueTikAccent': 'ബ്ലൂ ടിക് സഹായം',
+  'blueTikSubtitle':
+      'നിങ്ങളുടെ സോഷ്യൽ അക്കൗണ്ടുകൾ വെരിഫൈ ചെയ്യുക మరియ് ഫോളോവേഴ്സുമായി വിശ്വാസം വർദ്ധിപ്പിക്കുക।',
+  'blueTikVerifiedOn': '{platform}ൽ വെരിഫൈയാകുക',
+  'blueTikBookNow': 'ഇപ്പോൾ ബുക്ക് ചെയ്യുക',
+  'blueTikBundle': 'മൂന്ന് ബ്ലൂ ടിക് നേടുക',
+  'blueTikSkip': 'ഇപ്പോൾ ഒഴിവാക്കുക',
+  'blueTikDisclaimer':
+      'ഈ വിലകൾ VOTE BANKER സഹായ ചാർജുകൾ ആണ്। പ്ലാറ്റ്ഫോം സബ്സ്ക്രിപ്ഷൻ ഫീസ്, യോഗ്യത, അംഗീകാരം എന്നിവ പ്രത്യേകമായി കൈകാര്യം ചെയ്യുന്നു. ബ്ലൂ ടിക് ഗ্যারന്റീ ചെയ്തിട്ടില്ല.',
+  'blueTikFormTitle': 'വെരിഫിക്കേഷൻ സഹായ അപേക്ഷ',
+  'blueTikSelected': 'തിരഞ്ഞെടുത്ത സേവനം',
+  'blueTikLeaderName': 'നേതാവിന്റെ പേര്',
+  'blueTikMobile': 'മൊബൈൽ നമ്പർ',
+  'blueTikEmail': 'ഇമെയിൽ',
+  'blueTikProfileUrl': '{platform} പ്രൊഫൈൽ URL',
+  'blueTikSubmit': 'അപേക്ഷ സമർപ്പിക്കുക',
+  'blueTikSaving': 'ദയവായി കാത്തിരിക്കുക...',
+  'blueTikSaveFailed': 'അപേക്ഷ സംരക്ഷിക്കാൻ കഴിഞ്ഞില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.',
+  'blueTikNameRequired': 'നേതാവിന്റെ പേര് നൽകുക.',
+  'blueTikMobileInvalid': 'സാധുവായ മൊബൈൽ നമ്പർ നൽകുക.',
+  'blueTikEmailInvalid': 'സാധുവായ ഇമെയിൽ വിലാസം നൽകുക.',
+  'blueTikUrlInvalid': 'https:// ആരംഭിക്കുന്ന പ്രൊഫൈൽ URL നൽകുക.',
+  'blueTikConfirmTitle': 'അപേക്ഷ സമർപ്പിച്ചു',
+  'blueTikConfirmBody': 'നമ്മൾ നിങ്ങളുടെ {service} ({price}) അപേക്ഷ ലഭിച്ചു.',
+  'blueTikStatusPending': 'പ്ലാറ്റ്ഫോം പരിശോധനയ്ക്കായി കാത്തിരിക്കുന്നു',
+  'blueTikPendingNote':
+      'പ്ലാറ്റ്ഫോം വെരിഫിക്കേഷൻ സ്ഥിരീകരിച്ചിട്ടില്ല. VOTE BANKER ബ്ലൂ ടിക് നൽകാൻോ ഗ്യാറന്റി ചെയ്യാൻോ കഴിയില്ല.',
+  'blueTikDone': 'തീർന്നു',
+  'blueTikAssistanceNote':
+      'സഹായ ചാർജ് മാത്രം. ഇത് ബ്ലൂ ടിക് അംഗീകാരമോ ഗ്യാറന്റിയോ നൽകുന്നില്ല.',
 };

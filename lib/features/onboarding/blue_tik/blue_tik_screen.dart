@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../app/localization/app_localizations.dart';
-import '../../../core/widgets/circular_skip_button.dart';
 import '../../../app/routing/app_router.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/widgets/circular_skip_button.dart';
+import '../../../core/widgets/language_selector.dart';
+import '../../../core/widgets/theme_toggle.dart';
 import '../../merchandise/merchandise_intent.dart';
 import '../state/onboarding_controller.dart';
 import 'blue_tik_art.dart';
@@ -88,29 +90,94 @@ class _BlueTikScreenState extends State<BlueTikScreen> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final wide = constraints.maxWidth >= 860;
-              return SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  wide ? 28 : 12,
-                  8,
-                  wide ? 28 : 12,
-                  24,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1040),
-                    child: _Sheet(
-                      wide: wide,
-                      disclaimer: l10n.line('blueTikDisclaimer'),
-                      onBack: () => AppNav.back(context, AppRoutes.social),
-                      onSkip: () => AppNav.open(context, AppRoutes.voterLists),
-                      onBook: open,
+              return Column(
+                children: [
+                  _BlueTikHeader(wide: wide, onSkip: () => AppNav.open(context, AppRoutes.voterLists)),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        wide ? 28 : 12,
+                        8,
+                        wide ? 28 : 12,
+                        24,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1040),
+                          child: _Sheet(
+                            wide: wide,
+                            disclaimer: l10n.line('blueTikDisclaimer'),
+                            onBack: () => AppNav.back(context, AppRoutes.social),
+                            onBook: open,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               );
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _BlueTikHeader extends StatelessWidget {
+  const _BlueTikHeader({required this.wide, required this.onSkip});
+
+  final bool wide;
+  final VoidCallback onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final gap = wide ? 8.0 : 6.0;
+    final controls = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const ThemeToggle(),
+        SizedBox(width: gap),
+        wide
+            ? const LanguageSelector(horizontalPadding: 8)
+            : const LanguageSelector(),
+        SizedBox(width: gap),
+        CircularSkipButton(onPressed: onSkip),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 12, 0),
+      child: Row(
+        children: [
+          if (wide)
+            Expanded(
+              child: Text(
+                '${l10n.line('blueTikLead')} ${l10n.line('blueTikAccent')}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF0F172A),
+                ),
+              ),
+            )
+          else ...[
+            const SizedBox(width: 4),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: controls,
+                ),
+              ),
+            ),
+          ],
+          if (wide) controls,
+        ],
       ),
     );
   }
@@ -121,14 +188,12 @@ class _Sheet extends StatelessWidget {
     required this.wide,
     required this.disclaimer,
     required this.onBack,
-    required this.onSkip,
     required this.onBook,
   });
 
   final bool wide;
   final String disclaimer;
   final VoidCallback onBack;
-  final VoidCallback onSkip;
   final ValueChanged<BlueTikOffer> onBook;
 
   @override
@@ -156,16 +221,7 @@ class _Sheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                BlueTikBackButton(onPressed: onBack),
-                const Spacer(),
-                CircularSkipButton(
-                  key: const Key('blue-tik-skip'),
-                  onPressed: onSkip,
-                ),
-              ],
-            ),
+            BlueTikBackButton(onPressed: onBack),
             const SizedBox(height: 6),
             _Heading(wide: wide),
             const SizedBox(height: 22),

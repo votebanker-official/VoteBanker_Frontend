@@ -58,6 +58,37 @@ const _as = <String, String>{
   'portfolioGetWebsite': 'মোৰ ৱেবছাইট লওক — ₹999',
   'dashboard': 'ডেশ্বব’ৰ্ড',
   'goToDashboard': 'ডেশ্বব’ৰ্ডলৈ যাওক',
+  'blueTikLead': 'আপোনাৰ',
+  'blueTikAccent': 'ব্লু টিক সহায়',
+  'blueTikSubtitle':
+      'আপোনাৰ সামাজিক খাতা যাচাই কৰক আৰু আপোনাৰ অনুগামীসমূহৰ সৈতে ব্যৱহাৰ বৃদ্ধি কৰক।',
+  'blueTikVerifiedOn': '{platform}ত যাচাই পাওক',
+  'blueTikBookNow': 'এতিয়া বুক কৰক',
+  'blueTikBundle': '৩টো ব্লু টিক পাব',
+  'blueTikSkip': 'এতিয়া বাদ দিয়ক',
+  'blueTikDisclaimer':
+      'এই দামবোৰ VOTE BANKER সহায় শুল্ক। প্লেটফর্ম সাবস্ক্ৰিপশন ফি, অহঁতা আৰু অনুমোদন পৃথকভাৱে হৈছে। ব্লু টিক নিশ্চিত নহয়।',
+  'blueTikFormTitle': 'যাচাই সহায় বিনয়',
+  'blueTikSelected': 'নিৰ্বাচিত সেৱা',
+  'blueTikLeaderName': 'নেতাৰ নাম',
+  'blueTikMobile': 'মোবাইল নম্বৰ',
+  'blueTikEmail': 'ইমেইল',
+  'blueTikProfileUrl': '{platform} প্ৰোফাইল URL',
+  'blueTikSubmit': 'আবেদন জমা দিন',
+  'blueTikSaving': 'অপেক্ষা কৰক...',
+  'blueTikSaveFailed': 'আবেদনটো সংৰক্ষণ কৰা নাপাৰিল। দয়াকরি আবাৰ প্ৰয়াস কৰক।',
+  'blueTikNameRequired': 'নেতাৰ নাম লিখক।',
+  'blueTikMobileInvalid': 'মান্য মোবাইল নম্বৰ লিখক।',
+  'blueTikEmailInvalid': 'মান্য ইমেইল ঠিকানা লিখক।',
+  'blueTikUrlInvalid': 'https:// ৰে আৰম্ভ হোৱা প্ৰোফাইল URL লিখক।',
+  'blueTikConfirmTitle': 'আবেদন জমা হৈছে',
+  'blueTikConfirmBody': 'আমি আপোনাৰ {service} ({price}) বিনয়টো পাইছিলে।',
+  'blueTikStatusPending': 'প্লেটফর্ম সমীক্ষাৰ অপেক্ষাত',
+  'blueTikPendingNote':
+      'প্লেটফর্মে যাচাই নিশ্চিত কৰা নহয়। VOTE BANKER ব্লু টিক প্ৰদান বা নিশ্চিত কৰিব নোৱাৰে।',
+  'blueTikDone': 'হৈছে',
+  'blueTikAssistanceNote':
+      'সহায় শুল্ক মাত্ৰ। ইয়াত ব্লু টিক অনুমোদন বা নিশ্চয়তা নাই।',
 };
 
 const _bn = <String, String>{
@@ -70,7 +101,7 @@ const _bn = <String, String>{
   'language': 'ভাষা',
   'welcomeTitle': 'স্বাগতম, নেতা!',
   'welcomeBody':
-      'আপনার ডিজিটাল উপস্থিতি তৈরি করুন, সম্পর্ক পরিচালনা করুন, আপনার সম্প্রদায়ের সঙ্গে যোগাযোগ করুন এবং আপনার নেতৃত্বের মঞ্চ বাড়ান।',
+      'আপনার ডিজিটাল উপস্থিতি তৈরি করুন, সম্পর্ক পরিচালনা করুন, আপনার সম্প্রদায়ের সাথে যোগাযোগ করুন এবং আপনার নেতৃত্বের মঞ্চ বাড়ান।',
   'continueWhatsApp': 'WhatsApp দিয়ে চালিয়ে যান',
   'continueMobile': 'মোবাইল OTP দিয়ে চালিয়ে যান',
   'continueEmail': 'ইমেইল দিয়ে চালিয়ে যান',
@@ -98,6 +129,37 @@ const _bn = <String, String>{
   'portfolioGetWebsite': 'আমার ওয়েবসাইট নিন — ₹999',
   'dashboard': 'ড্যাশবোর্ড',
   'goToDashboard': 'ড্যাশবোর্ডে যান',
+  'blueTikLead': 'আপনার',
+  'blueTikAccent': 'ব্লু টিক সহায়তা',
+  'blueTikSubtitle':
+      'আপনার সামাজিক অ্যাকাউন্ট যাচাই করুন এবং ফলোয়ারদের সাথে আস্থা বাড়ান।',
+  'blueTikVerifiedOn': '{platform}-এ যাচাই পান',
+  'blueTikBookNow': 'এখন বুক করুন',
+  'blueTikBundle': '৩টি ব্লু টিক পান',
+  'blueTikSkip': 'এখন এড়িয়ে যান',
+  'blueTikDisclaimer':
+      'এই দামগুলো VOTE BANKER সহায়তা চার্জ। প্ল্যাটফর্ম সাবস্ক্রিপশন ফি, যোগ্যতা এবং অনুমোদন আলাদাভাবে পরিচালিত হয়। ব্লু টিক নিশ্চিত নয়।',
+  'blueTikFormTitle': 'যাচাই সহায়তা আবেদন',
+  'blueTikSelected': 'নির্বাচিত সেবা',
+  'blueTikLeaderName': 'নেতার নাম',
+  'blueTikMobile': 'মোবাইল নম্বর',
+  'blueTikEmail': 'ইমেইল',
+  'blueTikProfileUrl': '{platform} প্রোফাইল URL',
+  'blueTikSubmit': 'আবেদন জমা দিন',
+  'blueTikSaving': 'অপেক্ষা করুন...',
+  'blueTikSaveFailed': 'আবেদনটি সংরক্ষণ করা যায়নি। দয়া করে আবার চেষ্টা করুন।',
+  'blueTikNameRequired': 'নেতার নাম লিখুন।',
+  'blueTikMobileInvalid': 'মান্য মোবাইল নম্বর লিখুন।',
+  'blueTikEmailInvalid': 'মান্য ইমেইল ঠিকানা লিখুন।',
+  'blueTikUrlInvalid': 'https:// দিয়ে শুরু হওয়া প্রোফাইল URL লিখুন।',
+  'blueTikConfirmTitle': 'আবেদন জমা হয়েছে',
+  'blueTikConfirmBody': 'আমরা আপনার {service} ({price}) অনুরোধটি পেয়েছি।',
+  'blueTikStatusPending': 'প্ল্যাটফর্ম রিভিউর জন্য অপেক্ষা করুন',
+  'blueTikPendingNote':
+      'প্ল্যাটফর্ম যাচাই নিশ্চিত করেনি। VOTE BANKER ব্লু টিক দেওয়া বা নিশ্চিত করতে পারে না।',
+  'blueTikDone': 'হয়েছে',
+  'blueTikAssistanceNote':
+      'সহায়তা চার্জ মাত্র। এটি ব্লু টিক অনুমোদন বা নিশ্চয়তা দেয় না।',
 };
 
 const _brx = <String, String>{
@@ -138,6 +200,37 @@ const _brx = <String, String>{
   'portfolioGetWebsite': 'आंनि वेबसाइट ला — ₹999',
   'dashboard': 'डैशबोर्ड',
   'goToDashboard': 'डैशबोर्डआव थां',
+  'blueTikLead': 'नोंथांनि',
+  'blueTikAccent': 'ब्लु टिक सहाय',
+  'blueTikSubtitle':
+      'नोंथांनि सामाजिक खाताथांखि दिदाय आऊं नोंथांनि अनुयायाजोंसों भरोसाखौ बाढाय।',
+  'blueTikVerifiedOn': '{platform}नि दिदाय',
+  'blueTikBookNow': 'दा बुक कराय',
+  'blueTikBundle': 'थामब्ला ब्लु टिक लाबाय',
+  'blueTikSkip': 'दा बार',
+  'blueTikDisclaimer':
+      'दामगुलो VOTE BANKER सहाय शुल्क। प्लेटफर्म सब्सक्रिप्शन फी, योग्यता आऊं स्वीकृति अलागबिलाय हाय। ब्लु टिक निस्चित नाय।',
+  'blueTikFormTitle': 'दिदाय सहाय आवेदन',
+  'blueTikSelected': 'बाचिखाब सेवाय',
+  'blueTikLeaderName': 'नेतानि मुं',
+  'blueTikMobile': 'मोबाइल नम्बर',
+  'blueTikEmail': 'इमेल',
+  'blueTikProfileUrl': '{platform} प्रोफाइल URL',
+  'blueTikSubmit': 'आवेदन जमा कराय',
+  'blueTikSaving': 'थाम राखाय...',
+  'blueTikSaveFailed': 'आवेदनखां थिना नासिलाय। फेर दाजाब।',
+  'blueTikNameRequired': 'नेतानि मुं लिखाय।',
+  'blueTikMobileInvalid': 'थिखा मोबाइल नम्बर लिखाय।',
+  'blueTikEmailInvalid': 'थिखा इमेल ठिकाना लिखाय।',
+  'blueTikUrlInvalid': 'https:// जों सुरु होबा प्रोफाइल URL लिखाय।',
+  'blueTikConfirmTitle': 'आवेदन जमा होगाय',
+  'blueTikConfirmBody': 'आंनि {service} ({price}) बिनतीखां पाबाय।',
+  'blueTikStatusPending': 'प्लेटफर्म समीक्षाय जों अपेक्षा',
+  'blueTikPendingNote':
+      'प्लेटफर्म दिदाय निस्चित नाकराय। VOTE BANKER ब्लु टिक दान गाबो ना निस्चित कराय गाबो।',
+  'blueTikDone': 'होगाय',
+  'blueTikAssistanceNote':
+      'सहाय शुल्क मात्र। इ ब्लु टिक स्वीकृति ना निस्चयता दान गाबो।',
 };
 
 const _doi = <String, String>{
@@ -177,6 +270,37 @@ const _doi = <String, String>{
   'portfolioGetWebsite': 'मेरी वेबसाइट लो — ₹999',
   'dashboard': 'डैशबोर्ड',
   'goToDashboard': 'डैशबोर्ड पर जाओ',
+  'blueTikLead': 'अपना',
+  'blueTikAccent': 'ब्लु टिक सहायता',
+  'blueTikSubtitle':
+      'अपने सामाजिक खाते वेरीफाई करो ते अपने फालोअरां नाल भरोसा वधाओ।',
+  'blueTikVerifiedOn': '{platform} ते वेरीफाई होओ',
+  'blueTikBookNow': 'हून बुक करो',
+  'blueTikBundle': 'तीन ब्लु टिक लओ',
+  'blueTikSkip': 'हून छड्डो',
+  'blueTikDisclaimer':
+      'एह दाम VOTE BANKER दी सहायता चार्ज ने। प्लेटफार्म सब्सक्रिप्शन फी, योग्यता ते मंजूरी वेरखा है। ब्लु टिक पक्का नई।',
+  'blueTikFormTitle': 'वेरीफिकेशन सहायता दरखास्त',
+  'blueTikSelected': 'चुनी गई सेवा',
+  'blueTikLeaderName': 'नेता दा नां',
+  'blueTikMobile': 'मोबाइल नंबर',
+  'blueTikEmail': 'ईमेल',
+  'blueTikProfileUrl': '{platform} प्रोफाइल URL',
+  'blueTikSubmit': 'दरखास्त जमा करो',
+  'blueTikSaving': 'इंतजार करो...',
+  'blueTikSaveFailed': 'दरखास्त सेव नई हो सकी। कृपया फेर कोशिश करो।',
+  'blueTikNameRequired': 'नेता दा नां लिखो।',
+  'blueTikMobileInvalid': 'सही मोबाइल नंबर लिखो।',
+  'blueTikEmailInvalid': 'सही ईमेल पता लिखो।',
+  'blueTikUrlInvalid': 'https:// नाल शुरू होण वाला प्रोफाइल URL लिखो।',
+  'blueTikConfirmTitle': 'दरखास्त जमा हो गई',
+  'blueTikConfirmBody': 'असी तुहाडी {service} ({price}) दी दरखास्त प्राप्त कर लीती।',
+  'blueTikStatusPending': 'प्लेटफार्म रिव्यू दा इंतजार',
+  'blueTikPendingNote':
+      'प्लेटफार्म ने वेरीफिकेशन पक्की नई कीती। VOTE BANKER ब्लु टिक दे सकदा नई ते पक्का नई कर सकदा।',
+  'blueTikDone': 'हो गया',
+  'blueTikAssistanceNote':
+      'सहायता चार्ज मात्र। एह ब्लु टिक दी मंजूरी ते पक्की नई दिंदा।',
 };
 
 const _gu = <String, String>{
@@ -190,7 +314,7 @@ const _gu = <String, String>{
   'welcomeBody':
       'તમારી ડિજિટલ હાજરી બનાવો, સંબંધો સંભાળો, તમારા સમુદાય સાથે વાતચીત કરો અને તમારા નેતૃત્વ મંચને આગળ વધારો.',
   'continueWhatsApp': 'WhatsAppથી ચાલુ રાખો',
-  'continueMobile': 'મોબાઇલ OTPથી ચાલુ રાખો',
+  'continueMobile': 'મોબાઈલ OTPથી ચાલુ રાખો',
   'continueEmail': 'ઇમેઇલથી ચાલુ રાખો',
   'basicProfile': 'નેતાની પ્રોફાઇલ',
   'profileDescription': 'તમારા નેતૃત્વ વિશે થોડું કહો',
@@ -216,6 +340,37 @@ const _gu = <String, String>{
   'portfolioGetWebsite': 'મારી વેબસાઇટ મેળવો — ₹999',
   'dashboard': 'ડેશબોર્ડ',
   'goToDashboard': 'ડેશબોર્ડ પર જાઓ',
+  'blueTikLead': 'તમારું',
+  'blueTikAccent': 'બ્લુ ટિક સહાય',
+  'blueTikSubtitle':
+      'તમારા સોશિયલ એકાઉન્ટો વેરિફાઈ કરો અને ફોલોવર્સ સાથે વિશ્વાસ વધારો।',
+  'blueTikVerifiedOn': '{platform} પર વેરિફાઈ થાઓ',
+  'blueTikBookNow': 'હવે બુક કરો',
+  'blueTikBundle': 'ત્રણ બ્લુ ટિક મેળવો',
+  'blueTikSkip': 'હવે છોડો',
+  'blueTikDisclaimer':
+      'આ किंમતો VOTE BANKER સહાયતા ચાર્જ છે। પ્લેટફોર્મ સબસ્ક્રિપ્શન ફી, પાત્રતા અને મંજૂરી আলગથી હેન્ડલ થાય છે। બ્લુ ટિક ગેરન્ટિડ નથી।',
+  'blueTikFormTitle': 'વેરિફિકેશન સહાયતા અરજી',
+  'blueTikSelected': 'પસંદ કરેલી સેવા',
+  'blueTikLeaderName': 'નેતાનું નામ',
+  'blueTikMobile': 'મોબાઈલ નંબર',
+  'blueTikEmail': 'ઇમેઇલ',
+  'blueTikProfileUrl': '{platform} પ્રોફાઇલ URL',
+  'blueTikSubmit': 'અરજી સબમિટ કરો',
+  'blueTikSaving': 'રાહ જોઓ...',
+  'blueTikSaveFailed': 'અરજી સેવ થઈ શકી નથી। કૃપા કરીને ફરીથી પ્રયાસ કરો।',
+  'blueTikNameRequired': 'નેતાનું નામ લખો।',
+  'blueTikMobileInvalid': 'માન્ય મોબાઈલ નંબર લખો।',
+  'blueTikEmailInvalid': 'માન્ય ઇમેઇલ પતું લખો।',
+  'blueTikUrlInvalid': 'https:// થી શરુ થતો પ્રોફાઇલ URL લખો।',
+  'blueTikConfirmTitle': 'અરજી સબમિટ થઈ',
+  'blueTikConfirmBody': 'અમે તમારી {service} ({price}) વિનંતી મેળવી છે।',
+  'blueTikStatusPending': 'પ્લેટફોર્મ રિવ્યૂ રાહ જોવા',
+  'blueTikPendingNote':
+      'પ્લેટફોર્મે વેરિફિકેશન નિશ્ચિત નથી કર્યું। VOTE BANKER બ્લુ ટિક આપી શકતું નથી અને નિશ્ચિત નથી કરી શકતું।',
+  'blueTikDone': 'થયું',
+  'blueTikAssistanceNote':
+      'સહાયતા ચાર્જ માત્ર। આ બ્લુ ટિક મંજૂરી અથવા નિશ્ચિતતા આપતું નથી।',
 };
 
 const _ks = <String, String>{
@@ -256,6 +411,37 @@ const _ks = <String, String>{
   'portfolioGetWebsite': 'مِیان ویب سائٹ نیو — ₹999',
   'dashboard': 'ڈیش بورڈ',
   'goToDashboard': 'ڈیش بورڈس پؠٹھ گٔژھِو',
+  'blueTikLead': 'پنٛن',
+  'blueTikAccent': 'بلو ٹک مدد',
+  'blueTikSubtitle':
+      'پنٛن سوشل اکاؤنٹ وتھیوۄ ویرِفائی کٔرِو تہٕ پھالووٗرٕن سٲتھ بھروسا وڈھاوِو۔',
+  'blueTikVerifiedOn': '{platform} ت ویرِفائی ہؤ',
+  'blueTikBookNow': 'وۄنہِ بک کٔرِو',
+  'blueTikBundle': 'ٲَکھ ترٕ بلو ٹک نیو',
+  'blueTikSkip': 'وۄنہِ ترٲیو',
+  'blueTikDisclaimer':
+      'ای دام VOTE BANKER مدد چارج چُہ۔ پلیٹ فارم سبسکرپشن فی، اہلیت تہٕ منظوری ہٹہ ہینڈل ہوندہ۔ بلو ٹک یقینی نہِ۔',
+  'blueTikFormTitle': 'وتھیوۄ ویرِفیکیشن مدد درخاست',
+  'blueTikSelected': 'چُنی ہُوئی خدمت',
+  'blueTikLeaderName': 'لیڈر ناو',
+  'blueTikMobile': 'موبائل نمبر',
+  'blueTikEmail': 'ای میل',
+  'blueTikProfileUrl': '{platform} پروفائیل URL',
+  'blueTikSubmit': 'درخاست جمع کٔرِو',
+  'blueTikSaving': 'انظار کٔرِو...',
+  'blueTikSaveFailed': 'درخاست محفوظ نِہِ ہُند। مهربانی کٔرِو وۄن واپس کٔشِش کٔرِو۔',
+  'blueTikNameRequired': 'لیڈر ناو لکھیو۔',
+  'blueTikMobileInvalid': 'درست موبائل نمبر لکھیو۔',
+  'blueTikEmailInvalid': 'درست ای میل پتہ لکھیو۔',
+  'blueTikUrlInvalid': 'https:// بَن شروٗ ہُندہ پروفائیل URL لکھیو۔',
+  'blueTikConfirmTitle': 'درخاست جمع ہُوئی',
+  'blueTikConfirmBody': 'اسہ پنٛنہِ {service} ({price}) درخاست پٲیۂ چُہ۔',
+  'blueTikStatusPending': 'پلیٹ فارم جائزہ ذِ انتظار',
+  'blueTikPendingNote':
+      'پلیٹ فارم نے ویرِفیکیشن یقینی نِہِ کٔرِہ۔ VOTE BANKER بلو ٹک دیوُن یاکِین دہی نِہِ کرِی سکَتَہ।',
+  'blueTikDone': 'ہُند',
+  'blueTikAssistanceNote':
+      'مدد چارج ترٕ۔ ای بلو ٹک دی منظوری یاکِین دہی نِہِ دِتہٕ۔',
 };
 
 const _kok = <String, String>{
@@ -296,6 +482,37 @@ const _kok = <String, String>{
   'portfolioGetWebsite': 'म्हजी वेबसायट मेळयात — ₹999',
   'dashboard': 'डॅशबोर्ड',
   'goToDashboard': 'डॅशबोर्डार वचात',
+  'blueTikLead': 'तुमचें',
+  'blueTikAccent': 'ब्लू टिक सहाय',
+  'blueTikSubtitle':
+      'तुमचे सोशल खाते वेरिफाय करा आणि फालोअर्सशी विश्व वाढवा.',
+  'blueTikVerifiedOn': '{platform} वर वेरिफाय व्हा',
+  'blueTikBookNow': 'आता बुक करा',
+  'blueTikBundle': 'तीन ब्लू टिक मिळवा',
+  'blueTikSkip': 'आता सोडा',
+  'blueTikDisclaimer':
+      'ही किमती VOTE BANKER सहाय शुल्क आहे. प्लॅटफॉर्म सबस्क्रिप्शन फी, पात्रता आणि मान्यता वेगळे आहे. ब्लू टिक गॅरंटीड नाही.',
+  'blueTikFormTitle': 'वेरिफिकेशन सहाय अर्ज',
+  'blueTikSelected': 'निवडलेली सेवा',
+  'blueTikLeaderName': 'नेत्याचे नाव',
+  'blueTikMobile': 'मोबाईल नंबर',
+  'blueTikEmail': 'ईमेल',
+  'blueTikProfileUrl': '{platform} प्रोफाइल URL',
+  'blueTikSubmit': 'अर्ज सबमिट करा',
+  'blueTikSaving': 'थांबा...',
+  'blueTikSaveFailed': 'अर्ज सेव्ह झाला नाही. कृपया पुन्हा प्रयत्न करा.',
+  'blueTikNameRequired': 'नेत्याचे नाव लिहा.',
+  'blueTikMobileInvalid': 'वैध मोबाईल नंबर लिहा.',
+  'blueTikEmailInvalid': 'वैध ईमेल पत्ता लिहा.',
+  'blueTikUrlInvalid': 'https:// ने सुरू होणारा प्रोफाइल URL लिहा.',
+  'blueTikConfirmTitle': 'अर्ज सबमिट झाला',
+  'blueTikConfirmBody': 'आम्ही तुमची {service} ({price}) विनंती मिळवली आहे.',
+  'blueTikStatusPending': 'प्लॅटफॉर्म रिव्ह्यूची प्रतीक्षा',
+  'blueTikPendingNote':
+      'प्लॅटफॉर्मने वेरिफिकेशन निश्चित केला नाही. VOTE BANKER ब्लू टिक देऊ शकत नाही किंवा निश्चित करू शकत नाही.',
+  'blueTikDone': 'झाले',
+  'blueTikAssistanceNote':
+      'सहाय शुल्क फक्त. हे ब्लू टिक मान्यता किंवा निश्चिती देत नाही.',
 };
 
 const _mai = <String, String>{
@@ -335,10 +552,41 @@ const _mai = <String, String>{
   'portfolioGetWebsite': 'हमर वेबसाइट लिअ — ₹999',
   'dashboard': 'डैशबोर्ड',
   'goToDashboard': 'डैशबोर्ड पर जाउ',
+  'blueTikLead': 'अपन',
+  'blueTikAccent': 'ब्लू टिक सहायता',
+  'blueTikSubtitle':
+      'अपन सोशल खाता वेरिफाई करू आ फालोअर सँ भरोस बढ़ाउ।',
+  'blueTikVerifiedOn': '{platform} पर वेरिफाई होउ',
+  'blueTikBookNow': 'एखन बुक करू',
+  'blueTikBundle': 'तीन ब्लू टिक पाउ',
+  'blueTikSkip': 'एखन छोड़ू',
+  'blueTikDisclaimer':
+      'ई दाम VOTE BANKER सहायता चार्ज अछि। प्लेटफार्म सब्सक्रिप्शन फी, योग्यता आ अनुमति अलग बा। ब्लू टिक निश्चित नई।',
+  'blueTikFormTitle': 'वेरिफिकेशन सहायता आवेदन',
+  'blueTikSelected': 'चुनी गेल सेवा',
+  'blueTikLeaderName': 'नेताक नाम',
+  'blueTikMobile': 'मोबाइल नंबर',
+  'blueTikEmail': 'ईमेल',
+  'blueTikProfileUrl': '{platform} प्रोफाइल URL',
+  'blueTikSubmit': 'आवेदन जमा करू',
+  'blueTikSaving': 'प्रतीक्षा करू...',
+  'blueTikSaveFailed': 'आवेदन सेव नई भइल। कृपया फेर कोशिश करू।',
+  'blueTikNameRequired': 'नेताक नाम लिखू।',
+  'blueTikMobileInvalid': 'सही मोबाइल नंबर लिखू।',
+  'blueTikEmailInvalid': 'सही ईमेल पता लिखू।',
+  'blueTikUrlInvalid': 'https:// से शुरू होअर प्रोफाइल URL लिखू।',
+  'blueTikConfirmTitle': 'आवेदन जमा भइल',
+  'blueTikConfirmBody': 'हमरा {service} ({price}) आवेदन मिलल।',
+  'blueTikStatusPending': 'प्लेटफार्म समीक्षा के इंतजार',
+  'blueTikPendingNote':
+      'प्लेटफार्म वेरिफिकेशन निश्चित नई करल। VOTE BANKER ब्लू टिक दे सकत नई ना निश्चित कर सकत।',
+  'blueTikDone': 'भइल',
+  'blueTikAssistanceNote':
+      'सहायता चार्ज मात्र। ई ब्लू टिक अनुमति ना निश्चितता देत नई।',
 };
 
 const _mni = <String, String>{
-  'descriptor': 'পোলিটিশিয়ন এক্সেলরেটর প্লেটফরম',
+  'descriptor': 'পোলিটিশಿಯನ್ এক্সেলরেটর প্লেটফরম',
   'principle':
       'করিবা মতমদা হৌরকউ  ·  করিবা মতমদা থাদোকউ  ·  মথৌ তাবা খক্তং তৌবীয়ু',
   'skipForNow': 'হৌজিক থাদোকউ',
@@ -357,7 +605,7 @@ const _mni = <String, String>{
   'photo': 'ফোটো',
   'assemblyConstituency': 'অ্যাসেম্ব্লি কনস্টিটুয়েন্সি',
   'organization': 'পার্টি',
-  'designation': 'থৌদা',
+  'designation': 'থাউদা',
   'country': 'লৈবাক',
   'stateRegion': 'স্টেট',
   'constituency': 'ডিস্ট্রিক্ট',
@@ -375,6 +623,37 @@ const _mni = <String, String>{
   'portfolioGetWebsite': 'ঐগী ৱেবসাইট লৌবীয়ু — ₹999',
   'dashboard': 'ড্যাশবোর্ড',
   'goToDashboard': 'ড্যাশবোর্ডদা চত্লু',
+  'blueTikLead': 'ঐগী',
+  'blueTikAccent': 'ব্লু টিক সহায়তা',
+  'blueTikSubtitle':
+      'ঐগী সোশ্যাল একাউন্ট যাচাই করুন আউর ফলোৱাৰদারগী সাথে বিৰ্বাস বাড়ান।',
+  'blueTikVerifiedOn': '{platform} দা যাচাই লব্য',
+  'blueTikBookNow': 'ইপুনি বুক করুন',
+  'blueTikBundle': 'হুম্বা ব্লু টিক লব্য',
+  'blueTikSkip': 'ইপুনি থাদোকউ',
+  'blueTikDisclaimer':
+      'এই দামগুলো VOTE BANKER সহায়তা চার্জ। প্ল্যাটফর্ম সাবস্ক্রিপশন ফি, যোগ্যতা আউর অনুমোদন আলাদাভাবে হোই। ব্লু টিক নিশ্চিত নয়।',
+  'blueTikFormTitle': 'যাচাই সহায়তা আবেদন',
+  'blueTikSelected': 'নিবাচিত সেবা',
+  'blueTikLeaderName': 'লীডরগী মিং',
+  'blueTikMobile': 'মোবাইল নম্বর',
+  'blueTikEmail': 'ইমেইল',
+  'blueTikProfileUrl': '{platform} প্রোফাইল URL',
+  'blueTikSubmit': 'আবেদন জমা করুন',
+  'blueTikSaving': 'অপেক্ষা করুন...',
+  'blueTikSaveFailed': 'আবেদন সংরক্ষণ করা যায়নাই। দয়া করে ফের চেষ্টা করুন।',
+  'blueTikNameRequired': 'লীডরগী মিং লিখুন।',
+  'blueTikMobileInvalid': 'মান্য মোবাইল নম্বর লিখুন।',
+  'blueTikEmailInvalid': 'মান্য ইমেইল ঠিকানা লিখুন।',
+  'blueTikUrlInvalid': 'https:// দি শুরু হওয়া প্রোফাইল URL লিখুন।',
+  'blueTikConfirmTitle': 'আবেদন জমা হৈ',
+  'blueTikConfirmBody': 'ঐ আমাদা {service} ({price}) আবেদন পাই।',
+  'blueTikStatusPending': 'প্ল্যাটফর্ম রিভিউর বাবে অপেক্ষা',
+  'blueTikPendingNote':
+      'প্ল্যাটফর্ম যাচাই নিশ্চিত করলাই। VOTE BANKER ব্লু টিক দিয়া পারেই নও নিশ্চিত করা পারেই।',
+  'blueTikDone': 'হৈ',
+  'blueTikAssistanceNote':
+      'সহায়তা চার্জ মাত্র। ঈ ব্লু টিক অনুমোদন বা নিশ্চয়তা দিয়া পারেই।',
 };
 
 const _mr = <String, String>{
@@ -414,6 +693,37 @@ const _mr = <String, String>{
   'portfolioGetWebsite': 'माझी वेबसाइट मिळवा — ₹999',
   'dashboard': 'डॅशबोर्ड',
   'goToDashboard': 'डॅशबोर्डवर जा',
+  'blueTikLead': 'तुमचे',
+  'blueTikAccent': 'ब्लू टिक मदत',
+  'blueTikSubtitle':
+      'तुमचे सोशल खाते वेरीफाय करा आणि फालोअर्सशी विश्वास वाढवा.',
+  'blueTikVerifiedOn': '{platform} वर वेरीफाय व्हा',
+  'blueTikBookNow': 'आता बुक करा',
+  'blueTikBundle': 'तीन ब्लू टिक मिळवा',
+  'blueTikSkip': 'आता वगळा',
+  'blueTikDisclaimer':
+      'ही किमती VOTE BANKER मदत शुल्क आहे. प्लॅटफॉर्म सबस्क्रिप्शन फी, पात्रता आणि मान्यता वेगळे आहे. ब्लू टिक गॅरंटीड नाही.',
+  'blueTikFormTitle': 'वेरिफिकेशन मदत अर्ज',
+  'blueTikSelected': 'निवडलेली सेवा',
+  'blueTikLeaderName': 'नेत्याचे नाव',
+  'blueTikMobile': 'मोबाईल नंबर',
+  'blueTikEmail': 'ईमेल',
+  'blueTikProfileUrl': '{platform} प्रोफाइल URL',
+  'blueTikSubmit': 'अर्ज सबमिट करा',
+  'blueTikSaving': 'प्रतीक्षा करा...',
+  'blueTikSaveFailed': 'अर्ज सेव्ह झाला नाही. कृपया पुन्हा प्रयत्न करा.',
+  'blueTikNameRequired': 'नेत्याचे नाव लिहा.',
+  'blueTikMobileInvalid': 'वैध मोबाईल नंबर लिहा.',
+  'blueTikEmailInvalid': 'वैध ईमेल पत्ता लिहा.',
+  'blueTikUrlInvalid': 'https:// ने सुरू होणारा प्रोफाइल URL लिहा.',
+  'blueTikConfirmTitle': 'अर्ज सबमिट झाला',
+  'blueTikConfirmBody': 'आम्ही तुमची {service} ({price}) विनंती मिळवली आहे.',
+  'blueTikStatusPending': 'प्लॅटफॉर्म रिव्ह्यूची प्रतीक्षा',
+  'blueTikPendingNote':
+      'प्लॅटफॉर्मने वेरिफिकेशन निश्चित केला नाही. VOTE BANKER ब्लू टिक देऊ शकत नाही किंवा निश्चित करू शकत नाही.',
+  'blueTikDone': 'झाले',
+  'blueTikAssistanceNote':
+      'मदत शुल्क फक्त. हे ब्लू टिक मान्यता किंवा निश्चिती देत नाही.',
 };
 
 const _ne = <String, String>{
@@ -454,6 +764,37 @@ const _ne = <String, String>{
   'portfolioGetWebsite': 'मेरो वेबसाइट लिनुहोस् — ₹999',
   'dashboard': 'ड्यासबोर्ड',
   'goToDashboard': 'ड्यासबोर्डमा जानुहोस्',
+  'blueTikLead': 'तपाईंको',
+  'blueTikAccent': 'ब्लु टिक सहयोग',
+  'blueTikSubtitle':
+      'तपाईंको सामाजिक खाता प्रमाणित गर्नुहोस् र फलोअरहरूसँग विश्वास बढाउनुहोस्।',
+  'blueTikVerifiedOn': '{platform} मा प्रमाणित हुनुहोस्',
+  'blueTikBookNow': 'अहिले बुक गर्नुहोस्',
+  'blueTikBundle': 'तीन ब्लु टिक पाउनुहोस्',
+  'blueTikSkip': 'अहिले छोड्नुहोस्',
+  'blueTikDisclaimer':
+      'यो मूल्यहरू VOTE BANKER सहयोग शुल्क हो। प्लेटफर्म सबस्क्रिप्सन शुल्क, योग्यता र स्वीकृति फरक तरिकाले हुन्छ। ब्लु टिक ग्यारेन्टीड छैन।',
+  'blueTikFormTitle': 'प्रमाणीकरण सहयोग निवेदन',
+  'blueTikSelected': 'छानिएको सेवा',
+  'blueTikLeaderName': 'नेताको नाम',
+  'blueTikMobile': 'मोबाइल नम्बर',
+  'blueTikEmail': 'इमेल',
+  'blueTikProfileUrl': '{platform} प्रोफाइल URL',
+  'blueTikSubmit': 'निवेदन पेश गर्नुहोस्',
+  'blueTikSaving': 'प्रतीक्षा गर्नुहोस्...',
+  'blueTikSaveFailed': 'निवेदन सेव भएन। कृपया फेरि प्रयास गर्नुहोस्।',
+  'blueTikNameRequired': 'नेताको नाम लेख्नुहोस्।',
+  'blueTikMobileInvalid': 'मान्य मोबाइल नम्बर लेख्नुहोस्।',
+  'blueTikEmailInvalid': 'मान्य इमेल ठेगाना लेख्नुहोस्।',
+  'blueTikUrlInvalid': 'https:// बाट सुरु भएको प्रोफाइल URL लेख्नुहोस्।',
+  'blueTikConfirmTitle': 'निवेदन पेश भयो',
+  'blueTikConfirmBody': 'हामीले तपाईंको {service} ({price}) विनती प्राप्त गर्छौं।',
+  'blueTikStatusPending': 'प्लेटफर्म समीक्षाको लागि प्रतीक्षा',
+  'blueTikPendingNote':
+      'प्लेटफर्मले प्रमाणीकरण निश्चित गर्नुभएको छैन। VOTE BANKER ब्लु टिक दिन सक्दैन र निश्चित गर्न सक्दैन।',
+  'blueTikDone': 'भयो',
+  'blueTikAssistanceNote':
+      'सहयोग शुल्क मात्र। यो ब्लु टिक स्वीकृति वा निश्चितता दिन्छैन।',
 };
 
 const _or = <String, String>{
@@ -494,6 +835,37 @@ const _or = <String, String>{
   'portfolioGetWebsite': 'ମୋ ୱେବସାଇଟ ନିଅନ୍ତୁ — ₹999',
   'dashboard': 'ଡ୍ୟାସବୋର୍ଡ',
   'goToDashboard': 'ଡ୍ୟାସବୋର୍ଡକୁ ଯାଆନ୍ତୁ',
+  'blueTikLead': 'ଆପଣଙ୍କ',
+  'blueTikAccent': 'ବ୍ଲୁ ଟିକ ସହାଯତା',
+  'blueTikSubtitle':
+      'ଆପଣଙ୍କ ସାମାଜିକ ଖାତା ଯାଚି କରନ୍ତୁ ଏବଂ ଅନୁଯାୟୀମାନଙ୍କ ସହିତ ବିଶ୍ୱାସ ବୃଦ୍ଧି କରନ୍ତୁ।',
+  'blueTikVerifiedOn': '{platform}ରେ ଯାଚି ହେବ',
+  'blueTikBookNow': 'ବର୍ତ୍ତମାନ ବୁକ୍ କରନ୍ତୁ',
+  'blueTikBundle': '୩ଟି ବ୍ଲୁ ଟିକ ପାଆନ୍ତୁ',
+  'blueTikSkip': 'ବର୍ତ୍ତମାନ ଛାଡ଼ନ୍ତୁ',
+  'blueTikDisclaimer':
+      'ଏହି ମୂଲ୍ୟଗୁଡିକ VOTE BANKER ସହାଯତା ଶୁଳ୍କ। ପ୍ଲେଟଫର୍ମ ସବସ୍କ୍ରିପ୍ସନ ଫି, ପାତ୍ରତା ଏବଂ ଅନୁମୋଦନ ଭିନ୍ନଭିନ୍ନ ହାତରେ। ବ୍ଲୁ ଟିକ ନିଶ୍ଚିତ ନୁହେଁ।',
+  'blueTikFormTitle': 'ଯାଚି ସହାଯତା ଆବେଦନ',
+  'blueTikSelected': 'ବାଛାଯିବା ସେବା',
+  'blueTikLeaderName': 'ନେତାଙ୍କ ନାମ',
+  'blueTikMobile': 'ମୋବାଇଲ ନମ୍ବର',
+  'blueTikEmail': 'ଇମେଲ',
+  'blueTikProfileUrl': '{platform} ପ୍ରୋଫାଇଲ URL',
+  'blueTikSubmit': 'ଆବେଦନ ଜମା କରନ୍ତୁ',
+  'blueTikSaving': 'ଅପେକ୍ଷା କରନ୍ତୁ...',
+  'blueTikSaveFailed': 'ଆବେଦନଟି ସଂରକ୍ଷଣ ହୋଇପାରିଲା। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
+  'blueTikNameRequired': 'ନେତାଙ୍କ ନାମ ଲେଖନ୍ତୁ।',
+  'blueTikMobileInvalid': 'ମାନ୍ୟ ମୋବାଇଲ ନମ୍ବର ଲେଖନ୍ତୁ।',
+  'blueTikEmailInvalid': 'ମାନ୍ୟ ଇମେଲ ଠିକଣା ଲେଖନ୍ତୁ।',
+  'blueTikUrlInvalid': 'https:// ଦ୍ୱାରା ଆରମ୍ଭ ହେବା ପ୍ରୋଫାଇଲ URL ଲେଖନ୍ତୁ।',
+  'blueTikConfirmTitle': 'ଆବେଦନ ଜମା ହୋଇଛି',
+  'blueTikConfirmBody': 'ଆମେ ଆପଣଙ୍କ {service} ({price}) ବିନନ୍ତୀ ପାଇଛୁ।',
+  'blueTikStatusPending': 'ପ୍ଲେଟଫର୍ମ ସମୀକ୍ଷା ପାଇଁ ଅପେକ୍ଷା',
+  'blueTikPendingNote':
+      'ପ୍ଲେଟଫର୍ମ ଯାଚି ନିଶ୍ଚିତ କରିନଥିଲେ। VOTE BANKER ବ୍ଲୁ ଟିକ ଦେଇପାରେ ନୁହେଁ ଏବଂ ନିଶ୍ଚିତ କରିପାରେ ନୁହେଁ।',
+  'blueTikDone': 'ହୋଇଛି',
+  'blueTikAssistanceNote':
+      'ସହାଯତା ଶୁଳ୍କ ମାତ୍ର। ଏହା ବ୍ଲୁ ଟିକ ଅନୁମୋଦନ କିମ୍ବା ନିଶ୍ଚିତତା ଦେଇପାରେ ନୁହେଁ।',
 };
 
 const _pa = <String, String>{
@@ -533,6 +905,37 @@ const _pa = <String, String>{
   'portfolioGetWebsite': 'ਮੇਰੀ ਵੈੱਬਸਾਈਟ ਲਵੋ — ₹999',
   'dashboard': 'ਡੈਸ਼ਬੋਰਡ',
   'goToDashboard': 'ਡੈਸ਼ਬੋਰਡ ਤੇ ਜਾਓ',
+  'blueTikLead': 'ਤੁਹਾਡਾ',
+  'blueTikAccent': 'ਬਲੂ ਟਿਕ ਸਹਾਇਤਾ',
+  'blueTikSubtitle':
+      'ਤੁਹਾਡੇ ਸੋਸ਼ਲ ਅਕਾਊੰਟ ਵੈਰੀਫਾਈ ਕਰੋ ਅਤੇ ਫਾਲੋਅਰਜ਼ ਨਾਲ ਭਰੋਸਾ ਵਧਾਓ।',
+  'blueTikVerifiedOn': '{platform} ਤੇ ਵੈਰੀਫਾਈ ਹੋਵੋ',
+  'blueTikBookNow': 'ਹੁਣੇ ਬੁੱਕ ਕਰੋ',
+  'blueTikBundle': 'ਤਿੰਨ ਬਲੂ ਟਿਕ ਪ੍ਰਾਪਤ ਕਰੋ',
+  'blueTikSkip': 'ਹੁਣੇ ਛੱਡੋ',
+  'blueTikDisclaimer':
+      'ਇਹ ਕੀਮਤਾਂ VOTE BANKER ਸਹਾਇਤਾ ਚਾਰਜ ਹਨ। ਪਲੇਟਫਾਰਮ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਫੀਸ, ਯੋਗਤਾ ਅਤੇ ਮੰਜ਼ੂਰੀ ਵੱਖ-ਵੱਖ ਹੈਂਡਲ ਹੁੰਦੀ ਹੈ। ਬਲੂ ਟਿਕ ਗੈਰੰਟੀਡ ਨਹੀਂ।',
+  'blueTikFormTitle': 'ਵੈਰੀਫੀਕੇਸ਼ਨ ਸਹਾਇਤਾ ਅਰਜ਼ੀ',
+  'blueTikSelected': 'ਚੁਣੀ ਗਈ ਸੇਵਾ',
+  'blueTikLeaderName': 'ਨੇਤਾ ਦਾ ਨਾਮ',
+  'blueTikMobile': 'ਮੋਬਾਈਲ ਨੰਬਰ',
+  'blueTikEmail': 'ਈਮੇਲ',
+  'blueTikProfileUrl': '{platform} ਪ੍ਰੋਫਾਈਲ URL',
+  'blueTikSubmit': 'ਅਰਜ਼ੀ ਸਬਮਿਟ ਕਰੋ',
+  'blueTikSaving': 'ਇੰਤਜ਼ਾਰ ਕਰੋ...',
+  'blueTikSaveFailed': 'ਅਰਜ਼ੀ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+  'blueTikNameRequired': 'ਨੇਤਾ ਦਾ ਨਾਮ ਲਿਖੋ।',
+  'blueTikMobileInvalid': 'ਵੈਧ ਮੋਬਾਈਲ ਨੰਬਰ ਲਿਖੋ।',
+  'blueTikEmailInvalid': 'ਵੈਧ ਈਮੇਲ ਪਤਾ ਲਿਖੋ।',
+  'blueTikUrlInvalid': 'https:// ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲਾ ਪ੍ਰੋਫਾਈਲ URL ਲਿਖੋ।',
+  'blueTikConfirmTitle': 'ਅਰਜ਼ੀ ਸਬਮਿਟ ਹੋ ਗਈ',
+  'blueTikConfirmBody': 'ਅਸੀਂ ਤੁਹਾਡੀ {service} ({price}) ਵਿੰਤੀ ਪ੍ਰਾਪਤ ਕਰ ਲਈ ਹੈ।',
+  'blueTikStatusPending': 'ਪਲੇਟਫਾਰਮ ਰਿਵਿਊ ਦਾ ਇੰਤਜ਼ਾਰ',
+  'blueTikPendingNote':
+      'ਪਲੇਟਫਾਰਮ ਨੇ ਵੈਰੀਫੀਕੇਸ਼ਨ ਨਿਰਧਾਰਿਤ ਨਹੀਂ ਕੀਤੀ। VOTE BANKER ਬਲੂ ਟਿਕ ਦੇ ਨਹੀਂ ਸਕਦਾ ਅਤੇ ਨਿਰਧਾਰਿਤ ਨਹੀਂ ਕਰ ਸਕਦਾ।',
+  'blueTikDone': 'ਹੋ ਗਿਆ',
+  'blueTikAssistanceNote':
+      'ਸਹਾਇਤਾ ਚਾਰਜ ਮਾਤਰ। ਇਹ ਬਲੂ ਟਿਕ ਮੰਜ਼ੂਰੀ ਜਾਂ ਨਿਸ਼ਚਿਤਤਾ ਨਹੀਂ ਦਿੰਦਾ।',
 };
 
 const _sa = <String, String>{
@@ -573,6 +976,37 @@ const _sa = <String, String>{
   'portfolioGetWebsite': 'मम जालस्थलं लभताम् — ₹999',
   'dashboard': 'नियन्त्रणपटलम्',
   'goToDashboard': 'नियन्त्रणपटलं गच्छतु',
+  'blueTikLead': 'तव',
+  'blueTikAccent': 'ब्लू टिक सहायम्',
+  'blueTikSubtitle':
+      'तव सामाजिक-खातानि प्रमाणयतु अनुयायिनां सह विश्वसम् वर्धयतु।',
+  'blueTikVerifiedOn': '{platform} प्रमाणितं भवतु',
+  'blueTikBookNow': 'अधुना बुक कुर्याताम्',
+  'blueTikBundle': 'त्रयाणां ब्लू टिक लभताम्',
+  'blueTikSkip': 'अधुना त्यजतु',
+  'blueTikDisclaimer':
+      'एतानि मूल्यानि VOTE BANKER सहाय-शुल्कम् सन्ति। प्लेटफॉर्म-सब्स्क्रिप्शन-शुल्कम्, पात्रता च अनुमोदनं च पृथक् वर्तते। ब्लू टिक न निश्चितम्।',
+  'blueTikFormTitle': 'प्रमाणीकरण-सहाय-प्रार्थना',
+  'blueTikSelected': 'निर्वाचिता सेवा',
+  'blueTikLeaderName': 'नेतुः नाम',
+  'blueTikMobile': 'मोबाइल-संख्या',
+  'blueTikEmail': 'ईमेल',
+  'blueTikProfileUrl': '{platform} प्रोफाइल URL',
+  'blueTikSubmit': 'प्रार्थनां समर्पयतु',
+  'blueTikSaving': 'प्रतीक्षतु...',
+  'blueTikSaveFailed': 'प्रार्थना संरक्षितुं न शक्नोति। कृपया पुनः प्रयत्नतु।',
+  'blueTikNameRequired': 'नेतुः नाम लिखतु।',
+  'blueTikMobileInvalid': 'सम्यक् मोबाइल-संख्या लिखतु।',
+  'blueTikEmailInvalid': 'सम्यक् ईमेल-पतं लिखतु।',
+  'blueTikUrlInvalid': 'https/-आरभ्य प्रोफाइल URL लिखतु।',
+  'blueTikConfirmTitle': 'प्रार्थना समर्पिता',
+  'blueTikConfirmBody': 'वयम् तव {service} ({price}) याचनां लब्धवान्।',
+  'blueTikStatusPending': 'प्लेटफॉर्म-समीक्षायाः प्रतीक्षा',
+  'blueTikPendingNote':
+      'प्लेटफॉर्मं प्रमाणीकरणं न निश्चचकार। VOTE BANKER ब्लू टिक दातुं न शक्नोति न च निश्चितुं शक्नोति।',
+  'blueTikDone': 'कृतम्',
+  'blueTikAssistanceNote':
+      'सहाय-शुल्कम् एव। एतत् ब्लू टिक-अनुमोदनं न निश्चिततां च न ददाति।',
 };
 
 const _sat = <String, String>{
@@ -613,6 +1047,37 @@ const _sat = <String, String>{
   'portfolioGetWebsite': 'ᱤᱧᱟᱜ ᱣᱮᱵᱥᱟᱭᱤᱴ ᱧᱟᱢ — ₹999',
   'dashboard': 'ᱰᱮᱥᱵᱚᱨᱰ',
   'goToDashboard': 'ᱰᱮᱥᱵᱚᱨᱰ ᱨᱮ ᱪᱟᱞᱟᱜ ᱢᱮ',
+  'blueTikLead': 'ᱟᱢᱟᱜ',
+  'blueTikAccent': 'ᱵᱳᱳ ᱛᱤᱞ ᱥᱟᱜᱟᱱ',
+  'blueTikSubtitle':
+      'ᱟᱢᱟᱜ ᱥᱟᱢᱵᱽᱲᱟᱭ ᱚᱞᱟᱣᱤᱱ ᱠᱤᱨᱤᱱᱤᱱ ᱚᱞ ᱥᱟᱹᱛᱟᱜᱽᱭᱟᱹ ᱥᱟᱢ ᱠᱚᱱᱚᱣ ᱜᱮᱭ ᱛᱟᱭᱟᱣ।',
+  'blueTikVerifiedOn': '{platform} ᱨᱮ ᱠᱤᱨᱤᱱᱤᱱ ᱵᱚᱞ',
+  'blueTikBookNow': 'ᱱᱤᱛᱚᱜ ᱵᱳᱤᱨ ᱵᱚᱞ',
+  'blueTikBundle': 'ᱦᱟᱹ ᱵᱳᱳ ᱛᱤᱞ ᱮ ᱥᱟᱜᱟᱱ',
+  'blueTikSkip': 'ᱱᱤᱛᱚᱜ ᱵᱟᱹᱜᱤ',
+  'blueTikDisclaimer':
+      'ᱟᱣ ᱢᱮᱭᱚᱨ VOTE BANKER ᱥᱟᱜᱟᱱ ᱜᱟᱛᱷᱚ ᱵᱚᱞ। ᱯᱳᱛᱚᱨᱟᱵᱳᱴᱤᱥᱟᱨ ᱥᱮᱞᱤᱞᱤᱱ ᱵᱛᱤ, ᱢᱚᱥᱩᱧᱩᱱ ᱵᱚᱞ ᱟᱝᱜᱮᱱᱟᱨ ᱟᱢᱟᱜ ᱠᱚᱨᱟᱭ ᱵᱚᱞ। ᱵᱳᱳ ᱛᱤᱞ ᱢᱤᱫᱤᱭᱤᱱ ᱵᱚᱞ ᱵᱚᱞ।',
+  'blueTikFormTitle': 'ᱠᱤᱨᱤᱱᱤᱱᱤᱱ ᱥᱟᱜᱟᱱ ᱯᱟᱨᱮᱱ',
+  'blueTikSelected': 'ᱢᱤᱱᱚᱛᱤᱭ ᱥᱮᱠᱚ',
+  'blueTikLeaderName': 'ᱱᱮᱛᱟ ᱧᱩᱛᱩᱢ',
+  'blueTikMobile': 'ᱢᱳᱵᱟᱭᱤᱞ ᱱᱚᱢᱵᱚᱨ',
+  'blueTikEmail': 'ᱤᱢᱮᱞ',
+  'blueTikProfileUrl': '{platform} ᱯᱨᱚᱡᱚᱢᱤᱞ URL',
+  'blueTikSubmit': 'ᱯᱟᱨᱮᱱ ᱥᱟᱧᱪᱟᱣ',
+  'blueTikSaving': 'ᱥᱟᱞᱚᱛ ᱵᱚᱞ...',
+  'blueTikSaveFailed': 'ᱯᱟᱨᱮᱱ ᱥᱟᱧᱪᱚᱨᱚᱞ ᱵᱚᱞ। ᱠᱤᱫᱤᱭ ᱵᱮᱱ ᱠᱤᱫᱤᱭ ᱠᱮᱱᱢᱟ ᱠᱚᱱᱚᱣ।',
+  'blueTikNameRequired': 'ᱱᱮᱛᱟ ᱧᱩᱛᱩᱢ ᱪᱩᱭᱩᱢ।',
+  'blueTikMobileInvalid': 'ᱢᱟᱱ ᱢᱳᱵᱟᱭᱤᱞ ᱱᱚᱢᱵᱚᱨ ᱪᱩᱭᱩᱢ।',
+  'blueTikEmailInvalid': 'ᱢᱟᱱ ᱤᱢᱮᱞ ᱠᱚᱱ ᱪᱩᱭᱩᱢ।',
+  'blueTikUrlInvalid': 'https/-ᱚᱠ ᱵᱚᱠᱤᱭ ᱠᱤᱨᱤᱱᱤᱞ ᱯᱨᱚᱡᱚᱢᱤᱞ URL ᱪᱩᱭᱩᱢ।',
+  'blueTikConfirmTitle': 'ᱯᱟᱨᱮᱱ ᱥᱟᱧᱪᱚᱨᱚᱞ',
+  'blueTikConfirmBody': 'ᱮ ᱟᱢᱟᱜ {service} ({price}) ᱵᱟᱨᱮᱱ ᱵᱟᱱᱟᱢ ᱧᱟᱢ।',
+  'blueTikStatusPending': 'ᱯᱳᱛᱚᱨᱟᱵᱳᱴᱤᱥᱟᱨ ᱥᱤᱭᱚᱚᱱ ᱵᱟᱞ',
+  'blueTikPendingNote':
+      'ᱯᱳᱛᱚᱨᱟᱵᱳᱴᱤᱥᱟᱨ ᱠᱤᱨᱤᱱᱤᱱ ᱢᱤᱫᱤᱭᱤ ᱠᱚᱨᱮᱜ। VOTE BANKER ᱵᱳᱳ ᱛᱤᱞ ᱮᱠ ᱫᱤᱫᱤᱱ ᱵᱚᱞ ᱟᱝ ᱠᱤᱫᱤᱭᱤᱱ ᱵᱚᱞ।',
+  'blueTikDone': 'ᱵᱟᱹᱜ',
+  'blueTikAssistanceNote':
+      'ᱥᱟᱜᱟᱱ ᱜᱟᱛᱷᱚ ᱮᱡᱚᱨ। ᱟᱣ ᱵᱳᱳ ᱛᱤᱞ ᱟᱝᱜᱮᱱᱟᱨ ᱟᱢ ᱠᱤᱫᱤᱭᱤᱱ ᱵᱚᱞ।',
 };
 
 const _sd = <String, String>{
@@ -652,6 +1117,37 @@ const _sd = <String, String>{
   'portfolioGetWebsite': 'منهنجي ويب سائيٽ وٺو — ₹999',
   'dashboard': 'ڊيش بورڊ',
   'goToDashboard': 'ڊيش بورڊ ڏانهن وڃو',
+  'blueTikLead': 'توهانجو',
+  'blueTikAccent': 'بלו ٽڪ مدد',
+  'blueTikSubtitle':
+      'توهانجي سوشل اكيونٽ ويريفائي ڪريو ۽ فولورين سان بهرووو وڌाओ।',
+  'blueTikVerifiedOn': '{platform} تي ويريفائي هجو',
+  'blueTikBookNow': 'אהين بڪ ڪريو',
+  'blueTikBundle': 'ٻي بלו ٽڪ پائو',
+  'blueTikSkip': 'אהين ڇڏيو',
+  'blueTikDisclaimer':
+      'اهن قيمتن VOTE BANKER مدد چارج آهن। پليٽفارم سبسڪرپشن في، اھليت ۽ منظوري الگ_HANDLE آهن। بלו ٽڪ ڪنفارم ناهي।',
+  'blueTikFormTitle': 'ويريفिकيشن مدد درخاست',
+  'blueTikSelected': 'چڏيل خدمت',
+  'blueTikLeaderName': 'اڳواڻ جو نالو',
+  'blueTikMobile': 'موبائل نمبر',
+  'blueTikEmail': 'اي ميل',
+  'blueTikProfileUrl': '{platform} پروفائل URL',
+  'blueTikSubmit': 'درخास्त جمع ڪريو',
+  'blueTikSaving': 'انظار ڪريو...',
+  'blueTikSaveFailed': 'درخास्त سيو نه ٿي سگهي। مهرباني ڪري واپس ڪوشش ڪريو।',
+  'blueTikNameRequired': 'اڳواڻ جو نالو لکيو।',
+  'blueTikMobileInvalid': 'ساھي موبائل نمبر لکيو।',
+  'blueTikEmailInvalid': 'ساھي اي ميل پتو لکيو।',
+  'blueTikUrlInvalid': 'https/- سان شروع ٿيل پروفائل URL لکيو।',
+  'blueTikConfirmTitle': 'درخास्त جمع ڀئي',
+  'blueTikConfirmBody': 'اساں توهانجي {service} ({price}) درخاست حاصل ڪري آهي।',
+  'blueTikStatusPending': 'پليٽفارم ريويو جو انظار',
+  'blueTikPendingNote':
+      'پليٽفارم ھي ويरीفिकيشن ڪنفرم نه ڪري। VOTE BANKER بלו ٽڪ ڏئي سگهی نہ ڪنفرم ڪر سگهي।',
+  'blueTikDone': 'ٿي وئي',
+  'blueTikAssistanceNote':
+      'مدد چارجMatey। هن بלו ٽڪ منظوري يا ڪنفارم نه ڏيندي।',
 };
 
 const _ur = <String, String>{
@@ -692,4 +1188,35 @@ const _ur = <String, String>{
   'portfolioGetWebsite': 'میری ویب سائٹ لیں — ₹999',
   'dashboard': 'ڈیش بورڈ',
   'goToDashboard': 'ڈیش بورڈ پر جائیں',
+  'blueTikLead': 'آپ کا',
+  'blueTikAccent': 'بلو ٹک مدد',
+  'blueTikSubtitle':
+      'اپنے سوشل اکاؤنٹس کو ویریفائی کریں اور فالووؤر کے ساتھ اعتماد بڑھائیں۔',
+  'blueTikVerifiedOn': '{platform} پر ویریفائی ہوں',
+  'blueTikBookNow': 'ابھی بک کریں',
+  'blueTikBundle': '3 بلو ٹک حاصل کریں',
+  'blueTikSkip': 'ابھی چھوڑیں',
+  'blueTikDisclaimer':
+      'یہ قیمتیں VOTE BANKER مدد چارج ہیں۔ پلیٹ فارم سبسکرپشن فی، اہلیت اور منظوری الگ ٹھیک ہوتی ہیں۔ بلو ٹک یقینی نہیں۔',
+  'blueTikFormTitle': 'تصدیق مدد کی درخاست',
+  'blueTikSelected': 'منتخب خدمت',
+  'blueTikLeaderName': 'لیڈر کا نام',
+  'blueTikMobile': 'موبائل نمبر',
+  'blueTikEmail': 'ای میل',
+  'blueTikProfileUrl': '{platform} پروفائل URL',
+  'blueTikSubmit': 'درخاست جمع کروائیں',
+  'blueTikSaving': 'انتظار کریں...',
+  'blueTikSaveFailed': 'درخاست محفوظ نہ ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔',
+  'blueTikNameRequired': 'لیڈر کا نام لکھیں۔',
+  'blueTikMobileInvalid': 'درست موبائل نمبر لکھیں۔',
+  'blueTikEmailInvalid': 'درست ای میل پتہ لکھیں۔',
+  'blueTikUrlInvalid': 'https:// سے شروع ہونے والا پروفائل URL لکھیں۔',
+  'blueTikConfirmTitle': 'درخاست جمع ہو گئی',
+  'blueTikConfirmBody': 'ہم نے آپ کی {service} ({price}) کی درخاست موصول کر لی ہے۔',
+  'blueTikStatusPending': 'پلیٹ فارم جائزے کے انتظار میں',
+  'blueTikPendingNote':
+      'پلیٹ فارم نے تصدیق یقینی نہیں کی۔ VOTE BANKER بلو ٹک دے نہیں سکتا اور یقینی نہیں کر سکتا۔',
+  'blueTikDone': 'ہو گیا',
+  'blueTikAssistanceNote':
+      'مدد چارج صرف۔ یہ بلو ٹک منظوری یا یقین دہانی نہیں دیتا۔',
 };

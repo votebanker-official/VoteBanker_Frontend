@@ -871,4 +871,35 @@ const knTranslations = <String, String>{
       'Choose a date and time. The post is saved only if the server accepts it.',
   'teamCardBody':
       'Manage your team members, assign roles, and track their progress.',
+  'blueTikLead': 'ನಿಮ್ಮ',
+  'blueTikAccent': 'ಬ್ಲೂ ಟಿಕ ಸಹಾಯ',
+  'blueTikSubtitle':
+      'ನಿಮ್ಮ ಸಾಮಾಜಿಕ ಖಾತೆಗಳನ್ನು যಾಚಿಸಿ ಮತ್ತು ಅನುವренারা ಜೊತೆ hocha ನಂಬಿಕೆಯನ್ನು ವೃದ್ದಿ ಪಡಿಸಿರಿ।',
+  'blueTikVerifiedOn': '{platform}ನಲ್ಲಿ ಯಾಚಿಸಿಕೊಳ್ಳಿ',
+  'blueTikBookNow': 'ಈಗ ಬುಕ್ ಮಾಡಿ',
+  'blueTikBundle': 'ಮೂರು ಬ್ಲೂ ಟಿಕ್ ಪಡೆಯಿರಿ',
+  'blueTikSkip': 'ಈಗ ಬಿಟ್ಟುಬಿಡಿ',
+  'blueTikDisclaimer':
+      'ಈ ಬೆಲೆಗಳು VOTE BANKER ಸಹಾಯ ಶುಲ್ಕ. ಪ್ಲೇಟ್ಫಾರ್ಮ ಸಬ್ಸಕ್ರಿಪ್ಷನ್ ಫೀ, ಅರ್ಹತೆ ಮತ್ತು ಅನುಮೋದನೆ ವಿಭಿನ್ನವಾಗಿ ಇರುತ್ತವೆ. ಬ್ಲೂ ಟಿಕ ಗ್ಯಾರೆಂಟಿ ಇಲ್ಲ.',
+  'blueTikFormTitle': 'ಯಾಚಿಕೆ ಸಹಾಯ ಅರ್ಜಿ',
+  'blueTikSelected': 'ನಿರ್ವಾಚಿತ ಸೇವೆ',
+  'blueTikLeaderName': 'ನಾಯಕನ ಹೆಸರು',
+  'blueTikMobile': 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ',
+  'blueTikEmail': 'ಇಮೇಲ್',
+  'blueTikProfileUrl': '{platform} ಪ್ರೊಫೈಲ್ URL',
+  'blueTikSubmit': 'ಅರ್ಜಿ ಸಲ್ಲಿಸಿ',
+  'blueTikSaving': 'ದಯವಿಟ್ಟು ಕಾಯಿರಿ...',
+  'blueTikSaveFailed': 'ಅರ್ಜಿ ಉಳಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'blueTikNameRequired': 'ನಾಯಕನ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.',
+  'blueTikMobileInvalid': 'ಮಾನ್ಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.',
+  'blueTikEmailInvalid': 'ಮಾನ್ಯ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ.',
+  'blueTikUrlInvalid': 'https://ದಿಂದ ಆರಂಭವಾಗಿರುವ ಪ್ರೊಫೈಲ್ URL ನಮೂದಿಸಿ.',
+  'blueTikConfirmTitle': 'ಅರ್ಜಿ ಸಲ್ಲಿಸಲಾಗಿದೆ',
+  'blueTikConfirmBody': 'ನಾವು ನಿಮ್ಮ {service} ({price}) ವಿನಂತಿಯನ್ನು ได้ಿದ್ದೇವೆ.',
+  'blueTikStatusPending': 'ಪ್ಲೇಟ್ಫಾರ್ಮ ವಿಮರ್ಶೆ ನಿರೀಕ್ಷೆ',
+  'blueTikPendingNote':
+      'ಪ್ಲೇಟ್ಫಾರ್ಮವು ಯಾಚಿಕೆಯನ್ನು ದೃಢವ-is்க்கಿಲ್ಲ. VOTE BANKER ಬ್ಲೂ ಟಿಕ್ ಕೊಡಲು ಸಾಧ್ಯವಿಲ್ಲ ಮತ್ತು ದೃಢीकರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.',
+  'blueTikDone': 'ಮುಗಿದಿದೆ',
+  'blueTikAssistanceNote':
+      'ಸಹಾಯ ಶುಲ್ಕ ಮಾತ್ರ. ಇದು ಬ್ಲೂ ಟಿಕ್ ಅನುಮೋದನೆ ಅಥವಾ ಖಚಿತತೆಯನ್ನು ನೀಡುವುದಿಲ್ಲ.',
 };

@@ -867,4 +867,35 @@ const hiTranslations = <String, String>{
       'Choose a date and time. The post is saved only if the server accepts it.',
   'teamCardBody':
       'Manage your team members, assign roles, and track their progress.',
+  'blueTikLead': 'अपना',
+  'blueTikAccent': 'ब्लू टिक सहायता',
+  'blueTikSubtitle':
+      'अपने सोशल अकाउंट्स वेरीफाई करें और फॉलोअर्स के साथ भरोसा बढ़ाएं।',
+  'blueTikVerifiedOn': '{platform} पर वेरीफाई हों',
+  'blueTikBookNow': 'अभी बुक करें',
+  'blueTikBundle': 'तीनों ब्लू टिक पाएं',
+  'blueTikSkip': 'अभी छोड़ें',
+  'blueTikDisclaimer':
+      'ये कीमतें VOTE BANKER सहायता चार्ज हैं। प्लेटफॉर्म सब्सक्रिप्शन फीस, पात्रता और अनुमोदन अलग से हैं। ब्लू टिक गारंटीड नहीं है।',
+  'blueTikFormTitle': 'वेरीफिकेशन सहायता आवेदन',
+  'blueTikSelected': 'चुनी गई सेवा',
+  'blueTikLeaderName': 'नेता का नाम',
+  'blueTikMobile': 'मोबाइल नंबर',
+  'blueTikEmail': 'ईमेल',
+  'blueTikProfileUrl': '{platform} प्रोफाइल URL',
+  'blueTikSubmit': 'आवेदन जमा करें',
+  'blueTikSaving': 'कृपया प्रतीक्षा करें...',
+  'blueTikSaveFailed': 'आवेदन सेव नहीं हो सका। कृपया फिर से कोशिश करें।',
+  'blueTikNameRequired': 'नेता का नाम दर्ज करें।',
+  'blueTikMobileInvalid': 'मान्य मोबाइल नंबर दर्ज करें।',
+  'blueTikEmailInvalid': 'मान्य ईमेल पता दर्ज करें।',
+  'blueTikUrlInvalid': 'https:// से शुरू होने वाला प्रोफाइल URL दर्ज करें।',
+  'blueTikConfirmTitle': 'आवेदन जमा हो गया',
+  'blueTikConfirmBody': 'हमें आपका {service} ({price}) के लिए अनुरोध मिला है।',
+  'blueTikStatusPending': 'प्लेटफॉर्म समीक्षा लंबित',
+  'blueTikPendingNote':
+      'प्लेटफॉर्म ने वेरीफिकेशन की पुष्टि नहीं की है। VOTE BANKER ब्लू टिक नहीं दे सकता और न ही गारंटी दे सकता है।',
+  'blueTikDone': 'हो गया',
+  'blueTikAssistanceNote':
+      'केवल सहायता चार्ज। यह ब्लू टिक को मंजूरी या गारंटी नहीं देता।',
 };
