@@ -30,11 +30,7 @@ import 'merchandise_design_screen.dart';
 /// One campaign product at a time. A signed-in leader's party symbol and
 /// profile photo are drawn on the product. Guests see the product only.
 class CampaignTemplatesScreen extends StatefulWidget {
-  const CampaignTemplatesScreen({
-    this.service,
-    this.products,
-    super.key,
-  });
+  const CampaignTemplatesScreen({this.service, this.products, super.key});
 
   final MerchandiseService? service;
   final List<MerchandiseProduct>? products;
@@ -310,9 +306,11 @@ class _CampaignTemplatesScreenState extends State<CampaignTemplatesScreen> {
                   child: Row(
                     children: [
                       IconButton(
+                        key: const Key('campaign-templates-back'),
                         tooltip: 'Back',
                         onPressed:
-                            () => AppRouter.back(context, AppRoutes.voterLists),
+                            () =>
+                                AppRouter.backTo(context, AppRoutes.voterLists),
                         icon: const Icon(Icons.arrow_back),
                       ),
                       const Spacer(),
@@ -321,8 +319,8 @@ class _CampaignTemplatesScreenState extends State<CampaignTemplatesScreen> {
                       const LanguageSelector(),
                       const SizedBox(width: 6),
                       CircularSkipButton(
-                        onPressed: () =>
-                            AppRouter.open(context, AppRoutes.ready),
+                        onPressed:
+                            () => AppRouter.open(context, AppRoutes.ready),
                       ),
                     ],
                   ),
@@ -420,12 +418,12 @@ class _ProductShowcase extends StatelessWidget {
             wide ? 28 : 16,
             wide ? 8 : 6,
           ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1040),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 4),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1040),
+              child: Column(
+                children: [
+                  const SizedBox(height: 4),
                   Text.rich(
                     TextSpan(
                       style: TextStyle(
