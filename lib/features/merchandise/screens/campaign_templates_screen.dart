@@ -9,6 +9,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/routing/app_router.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/profile_service.dart';
+import '../../../core/utils/responsive.dart';
 import '../../onboarding/blue_tik/blue_tik_models.dart';
 import '../merchandise_identity.dart';
 import '../merchandise_intent.dart';
@@ -29,11 +30,7 @@ import 'merchandise_design_screen.dart';
 /// One campaign product at a time. A signed-in leader's party symbol and
 /// profile photo are drawn on the product. Guests see the product only.
 class CampaignTemplatesScreen extends StatefulWidget {
-  const CampaignTemplatesScreen({
-    this.service,
-    this.products,
-    super.key,
-  });
+  const CampaignTemplatesScreen({this.service, this.products, super.key});
 
   final MerchandiseService? service;
   final List<MerchandiseProduct>? products;
@@ -309,9 +306,11 @@ class _CampaignTemplatesScreenState extends State<CampaignTemplatesScreen> {
                   child: Row(
                     children: [
                       IconButton(
+                        key: const Key('campaign-templates-back'),
                         tooltip: 'Back',
                         onPressed:
-                            () => AppRouter.back(context, AppRoutes.voterLists),
+                            () =>
+                                AppRouter.backTo(context, AppRoutes.voterLists),
                         icon: const Icon(Icons.arrow_back),
                       ),
                       const Spacer(),
@@ -320,8 +319,8 @@ class _CampaignTemplatesScreenState extends State<CampaignTemplatesScreen> {
                       const LanguageSelector(),
                       const SizedBox(width: 6),
                       CircularSkipButton(
-                        onPressed: () =>
-                            AppRouter.open(context, AppRoutes.ready),
+                        onPressed:
+                            () => AppRouter.open(context, AppRoutes.ready),
                       ),
                     ],
                   ),
@@ -419,12 +418,12 @@ class _ProductShowcase extends StatelessWidget {
             wide ? 28 : 16,
             wide ? 8 : 6,
           ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1040),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 4),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1040),
+              child: Column(
+                children: [
+                  const SizedBox(height: 4),
                   Text.rich(
                     TextSpan(
                       style: TextStyle(
@@ -1054,6 +1053,11 @@ class _PageArrowState extends State<_PageArrow> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final isPhone =
+        MediaQuery.sizeOf(context).width < AppBreakpoints.onboardingMaxWidth;
+    final arrowSize = isPhone ? 40.0 : 52.0;
+    final iconSize = isPhone ? 20.0 : 26.0;
+
     return MouseRegion(
       onEnter: (_) {
         _hover = true;
@@ -1081,8 +1085,8 @@ class _PageArrowState extends State<_PageArrow> with TickerProviderStateMixin {
           child: AnimatedContainer(
             key: ValueKey('merchArrow-${widget.direction}'),
             duration: const Duration(milliseconds: 160),
-            width: 52,
-            height: 52,
+            width: arrowSize,
+            height: arrowSize,
             decoration: const BoxDecoration(
               color: Color(0xFF1E40AF),
               shape: BoxShape.circle,
@@ -1096,9 +1100,9 @@ class _PageArrowState extends State<_PageArrow> with TickerProviderStateMixin {
             ),
             child: IconButton(
               onPressed: widget.onPressed,
-              iconSize: 26,
-              splashRadius: 26,
-              icon: Icon(widget.icon, color: Colors.white, size: 26),
+              iconSize: iconSize,
+              splashRadius: iconSize,
+              icon: Icon(widget.icon, color: Colors.white, size: iconSize),
             ),
           ),
           builder: (context, arrow) {
@@ -1106,6 +1110,8 @@ class _PageArrowState extends State<_PageArrow> with TickerProviderStateMixin {
             final emphasis = _emphasisController.value;
             final intensity =
                 0.2 + pulse * (0.28 + emphasis * 0.22) + emphasis * 0.5;
+            final glowScale = isPhone ? 1.5 : 2.0;
+            final blurScale = isPhone ? 0.65 : 1.0;
             const blue = Color(0xFF3B82F6);
             final ringDecoration = BoxDecoration(
               shape: BoxShape.circle,
@@ -1124,13 +1130,13 @@ class _PageArrowState extends State<_PageArrow> with TickerProviderStateMixin {
               boxShadow: [
                 BoxShadow(
                   color: blue.withValues(alpha: 0.08 + intensity * 0.15),
-                  blurRadius: 15 + intensity * 12,
-                  spreadRadius: 2 + intensity * 3,
+                  blurRadius: (15 + intensity * 12) * blurScale,
+                  spreadRadius: (2 + intensity * 3) * blurScale,
                 ),
                 BoxShadow(
                   color: blue.withValues(alpha: 0.04 + intensity * 0.08),
-                  blurRadius: 8,
-                  spreadRadius: 1,
+                  blurRadius: 8 * blurScale,
+                  spreadRadius: blurScale,
                 ),
               ],
             );
@@ -1145,7 +1151,7 @@ class _PageArrowState extends State<_PageArrow> with TickerProviderStateMixin {
                   IgnorePointer(
                     child: AnimatedScale(
                       key: ValueKey('merchArrowRingScale-${widget.direction}'),
-                      scale: 2,
+                      scale: glowScale,
                       duration: const Duration(milliseconds: 280),
                       curve: Curves.easeOutCubic,
                       child: Container(

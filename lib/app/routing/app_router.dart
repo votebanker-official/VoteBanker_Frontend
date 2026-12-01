@@ -233,6 +233,24 @@ abstract final class AppRouter {
     AppNav.back(context, fallbackRoute);
   }
 
+  static void backTo(BuildContext context, String routeName) {
+    final current = ModalRoute.of(context);
+    if (current != null && !current.isCurrent) return;
+
+    final navigator = Navigator.of(context);
+    var found = false;
+    navigator.popUntil((route) {
+      if (route.settings.name == routeName) {
+        found = true;
+        return true;
+      }
+      return route.isFirst;
+    });
+    if (!found) {
+      navigator.pushReplacementNamed(routeName);
+    }
+  }
+
   /// Returns to the previous route. Does nothing when this screen is the root,
   /// and ignores a second tap while the route is already leaving.
   static void popIfPossible(BuildContext context) {
