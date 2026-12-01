@@ -379,16 +379,28 @@ void main() {
               find.byKey(const ValueKey('merchArrowRingScale-next')),
             )
             .scale,
-        2,
+        1.5,
       );
 
       final ring = find.byKey(const ValueKey('merchArrowRing-next'));
       var ringDecoration =
           tester.widget<Container>(ring).decoration! as BoxDecoration;
+      expect(tester.getSize(ring), const Size(52, 52));
       expect(ringDecoration.gradient, isA<RadialGradient>());
+      final phoneShadow = ringDecoration.boxShadow!.first;
       final restingGlow =
           (ringDecoration.gradient! as RadialGradient).colors.first.a;
       expect(restingGlow, greaterThan(0));
+      final nextArrow = find.byKey(const ValueKey('merchArrow-next'));
+      expect(tester.getSize(nextArrow), const Size(40, 40));
+      expect(
+        tester
+            .widget<IconButton>(
+              find.descendant(of: nextArrow, matching: find.byType(IconButton)),
+            )
+            .iconSize,
+        20,
+      );
 
       final press = await tester.startGesture(
         tester.getCenter(find.byKey(const ValueKey('merchArrow-next'))),
@@ -404,6 +416,18 @@ void main() {
       await press.up();
       await tester.pumpAndSettle();
       expect(find.text(campaignTemplateProducts[1].name), findsOneWidget);
+      for (final direction in ['previous', 'next']) {
+        final arrow = find.byKey(ValueKey('merchArrow-$direction'));
+        expect(tester.getSize(arrow), const Size(40, 40));
+        expect(
+          tester
+              .widget<IconButton>(
+                find.descendant(of: arrow, matching: find.byType(IconButton)),
+              )
+              .iconSize,
+          20,
+        );
+      }
 
       await tester.tap(find.byKey(const ValueKey('merchArrow-previous')));
       await tester.pumpAndSettle();
@@ -419,8 +443,43 @@ void main() {
             .scale,
         2,
       );
+      final tabletDecoration =
+          tester.widget<Container>(ring).decoration! as BoxDecoration;
+      final tabletNextArrow = find.byKey(const ValueKey('merchArrow-next'));
+      expect(tester.getSize(tabletNextArrow), const Size(52, 52));
+      expect(
+        tester
+            .widget<IconButton>(
+              find.descendant(
+                of: tabletNextArrow,
+                matching: find.byType(IconButton),
+              ),
+            )
+            .iconSize,
+        26,
+      );
+      expect(
+        tabletDecoration.boxShadow!.first.blurRadius,
+        greaterThan(phoneShadow.blurRadius),
+      );
+      expect(
+        tabletDecoration.boxShadow!.first.spreadRadius,
+        greaterThan(phoneShadow.spreadRadius),
+      );
       await tester.tap(find.byKey(const ValueKey('merchArrow-next')));
       await tester.pumpAndSettle();
+      for (final direction in ['previous', 'next']) {
+        final arrow = find.byKey(ValueKey('merchArrow-$direction'));
+        expect(tester.getSize(arrow), const Size(52, 52));
+        expect(
+          tester
+              .widget<IconButton>(
+                find.descendant(of: arrow, matching: find.byType(IconButton)),
+              )
+              .iconSize,
+          26,
+        );
+      }
       expect(
         tester
             .widget<AnimatedScale>(
@@ -537,6 +596,14 @@ void main() {
       ),
     );
 
+    expect(
+      tester
+          .widget<AnimatedScale>(
+            find.byKey(const ValueKey('merchArrowRingScale-next')),
+          )
+          .scale,
+      1.5,
+    );
     final ring = find.byKey(const ValueKey('merchArrowRing-next'));
     double glowOpacity() {
       final decoration =
@@ -620,6 +687,17 @@ void main() {
           .getSize(find.byKey(const ValueKey('merchArrow-next')))
           .shortestSide,
       52,
+    );
+    expect(
+      tester
+          .widget<IconButton>(
+            find.descendant(
+              of: find.byKey(const ValueKey('merchArrow-next')),
+              matching: find.byType(IconButton),
+            ),
+          )
+          .iconSize,
+      26,
     );
     expect(find.byKey(const ValueKey('merchArrow-previous')), findsNothing);
     final art = tester.getSize(
