@@ -1271,6 +1271,7 @@ class _MobileDashboardState extends State<_MobileDashboard> {
                         ?.openDrawer(),
                     onProfile: () =>
                         _open(context, AppRoutes.myPortfolio),
+                    onBack: () => AppRouter.back(context, AppRoutes.dashboard),
                   ),
                   Expanded(
                     child: ListView(
@@ -1400,101 +1401,136 @@ class _MobileHeader extends StatelessWidget {
     required this.photo,
     required this.onMenu,
     required this.onProfile,
+    required this.onBack,
   });
 
   final DashboardColors colors;
   final Uint8List? photo;
   final VoidCallback onMenu;
   final VoidCallback onProfile;
+  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: InkWell(
-              key: const Key('dashboard-menu-trigger'),
-              onTap: onMenu,
-              borderRadius: BorderRadius.circular(12),
-              child: Row(
-                children: [
-                  ClipOval(
-                    child: Image.asset(
-                      AppAssets.logo,
-                      width: 34,
-                      height: 34,
-                      fit: BoxFit.cover,
-                      semanticLabel: l10n.appName,
-                    ),
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  key: const Key('dashboard-menu-trigger'),
+                  onTap: onMenu,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Row(
+                    children: [
+                      ClipOval(
+                        child: Image.asset(
+                          AppAssets.logo,
+                          width: 34,
+                          height: 34,
+                          fit: BoxFit.cover,
+                          semanticLabel: l10n.appName,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.appName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: colors.text,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.appName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: colors.text,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
-                        letterSpacing: 0.2,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(
+                    Icons.notifications_none,
+                    color: colors.isDark ? Colors.white : colors.text,
+                    size: 26,
+                  ),
+                  Positioned(
+                    right: -1,
+                    top: -1,
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEF4444),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: colors.page, width: 1.4),
                       ),
                     ),
                   ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Icon(
-                Icons.notifications_none,
-                color: colors.isDark ? Colors.white : colors.text,
-                size: 26,
-              ),
-              Positioned(
-                right: -1,
-                top: -1,
+              const SizedBox(width: 12),
+              InkWell(
+                onTap: onProfile,
+                customBorder: const CircleBorder(),
                 child: Container(
-                  width: 8,
-                  height: 8,
+                  padding: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEF4444),
                     shape: BoxShape.circle,
-                    border: Border.all(color: colors.page, width: 1.4),
+                    border: Border.all(
+                      color: colors.isDark
+                          ? const Color(0xFF334155)
+                          : const Color(0xFFD6E2F0),
+                    ),
+                  ),
+                  child: CircleAvatar(
+                    radius: 16,
+                    backgroundColor: colors.accentSoft,
+                    backgroundImage: photo == null ? null : MemoryImage(photo!),
+                    child: photo == null
+                        ? Icon(Icons.person, size: 18, color: colors.accent)
+                        : null,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(width: 12),
-          InkWell(
-            onTap: onProfile,
-            customBorder: const CircleBorder(),
-            child: Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: colors.isDark
-                      ? const Color(0xFF334155)
-                      : const Color(0xFFD6E2F0),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              InkWell(
+                onTap: onBack,
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: colors.accentSoft,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: colors.isDark
+                          ? const Color(0xFF334155)
+                          : const Color(0xFFD6E2F0),
+                      width: 1,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.arrow_back,
+                    color: colors.accent,
+                    size: 20,
+                  ),
                 ),
               ),
-              child: CircleAvatar(
-                radius: 16,
-                backgroundColor: colors.accentSoft,
-                backgroundImage: photo == null ? null : MemoryImage(photo!),
-                child: photo == null
-                    ? Icon(Icons.person, size: 18, color: colors.accent)
-                    : null,
-              ),
-            ),
+            ],
           ),
         ],
       ),
