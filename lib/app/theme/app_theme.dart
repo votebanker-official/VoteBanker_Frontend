@@ -60,8 +60,9 @@ abstract final class AppTheme {
       primaryTextTheme: textTheme,
       iconTheme: IconThemeData(color: p.text),
       dividerColor: p.border,
-      splashColor: p.accent.withValues(alpha: 0.12),
-      highlightColor: p.accent.withValues(alpha: 0.08),
+      splashFactory: InkRipple.splashFactory,
+      splashColor: p.text.withValues(alpha: 0.1),
+      highlightColor: Colors.transparent,
       cardTheme: CardThemeData(
         color: p.surface,
         elevation: 0,

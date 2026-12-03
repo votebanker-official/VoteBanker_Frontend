@@ -198,8 +198,8 @@ abstract final class AppRouter {
     final showFooter = AppRoutes.showsGlobalFooter(normalized);
     return PageRouteBuilder<void>(
       settings: settings,
-      transitionDuration: const Duration(milliseconds: 220),
-      reverseTransitionDuration: const Duration(milliseconds: 180),
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
       pageBuilder: (context, animation, secondaryAnimation) {
         if (!showFooter) return page;
         return GlobalFooter.wrapIfDisplayed(
@@ -211,9 +211,7 @@ abstract final class AppRouter {
           compactFooter: normalized == AppRoutes.dashboard,
         );
       },
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        return FadeTransition(opacity: animation, child: child);
-      },
+      transitionsBuilder: (_, _, _, child) => child,
     );
   }
 
