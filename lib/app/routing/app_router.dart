@@ -38,6 +38,7 @@ import '../../features/onboarding/screens/create_account_screen.dart';
 import '../../features/onboarding/screens/login_screen.dart';
 import '../../features/onboarding/screens/otp_login_screen.dart';
 import '../../features/onboarding/screens/ready_screen.dart';
+import '../../features/onboarding/screens/voter_support_assistant_screen.dart';
 import '../../features/onboarding/blue_tik/blue_tik_screen.dart';
 import '../../features/onboarding/voter_lists/voter_lists_screen.dart';
 import '../../features/onboarding/screens/social_setup_screen.dart';
@@ -161,6 +162,7 @@ abstract final class AppRouter {
       AppRoutes.blueTik => const BlueTikScreen(),
       AppRoutes.voterLists => const VoterListsScreen(),
       AppRoutes.campaignTemplates => const CampaignTemplatesScreen(),
+      AppRoutes.voterSupportAssistant => const VoterSupportAssistantScreen(),
       AppRoutes.speechPreview => const SpeechPreviewScreen(),
       AppRoutes.vrmRecords => const VrmRecordsScreen(),
       AppRoutes.vrmGetMore => const VrmGetMoreScreen(),
@@ -231,6 +233,37 @@ abstract final class AppRouter {
 
   static void back(BuildContext context, String fallbackRoute) {
     AppNav.back(context, fallbackRoute);
+  }
+
+  /// Skips any sign-in route left below Dashboard after OTP authentication.
+  static void backFromDashboard(BuildContext context) {
+    final navigator = Navigator.of(context);
+    var checkingDashboard = true;
+    var foundPreviousPage = false;
+
+    navigator.popUntil((route) {
+      if (checkingDashboard) {
+        checkingDashboard = false;
+        return !navigator.canPop();
+      }
+
+      final routeName =
+          route.settings.name == null
+              ? null
+              : normalizeRouteName(route.settings.name);
+      if (routeName == AppRoutes.login ||
+          routeName == AppRoutes.otp ||
+          routeName == AppRoutes.authCallback) {
+        return !navigator.canPop();
+      }
+
+      foundPreviousPage = true;
+      return true;
+    });
+
+    if (!foundPreviousPage) {
+      navigator.pushReplacementNamed(AppRoutes.ready);
+    }
   }
 
   static void backTo(BuildContext context, String routeName) {

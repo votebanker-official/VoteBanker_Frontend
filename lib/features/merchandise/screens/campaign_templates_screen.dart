@@ -320,7 +320,10 @@ class _CampaignTemplatesScreenState extends State<CampaignTemplatesScreen> {
                       const SizedBox(width: 6),
                       CircularSkipButton(
                         onPressed:
-                            () => AppRouter.open(context, AppRoutes.ready),
+                            () => AppRouter.open(
+                              context,
+                              AppRoutes.voterSupportAssistant,
+                            ),
                       ),
                     ],
                   ),
@@ -348,7 +351,10 @@ class _CampaignTemplatesScreenState extends State<CampaignTemplatesScreen> {
                         onPrevious: index == 0 ? null : () => _go(index - 1),
                         onNext:
                             index == _products.length - 1
-                                ? () => AppRouter.open(context, AppRoutes.ready)
+                                ? () => AppRouter.open(
+                                  context,
+                                  AppRoutes.voterSupportAssistant,
+                                )
                                 : () => _go(index + 1),
                       );
                     },

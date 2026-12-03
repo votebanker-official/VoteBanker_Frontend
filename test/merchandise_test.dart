@@ -12,6 +12,7 @@ import 'package:votebanker/app/theme/app_colors.dart';
 import 'package:votebanker/app/theme/app_theme.dart';
 import 'package:votebanker/core/services/theme_controller.dart';
 import 'package:votebanker/features/onboarding/state/onboarding_controller.dart';
+import 'package:votebanker/features/onboarding/screens/voter_support_assistant_screen.dart';
 import 'package:votebanker/features/merchandise/models/merchandise_pricing.dart';
 import 'package:votebanker/features/merchandise/models/merchandise_product.dart';
 import 'package:votebanker/features/merchandise/screens/campaign_templates_screen.dart';
@@ -328,7 +329,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Skip on campaign templates opens the ready page', (
+  testWidgets('Skip on campaign templates opens voter support booking page', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -342,8 +343,8 @@ void main() {
           ),
         ),
         routes: {
-          AppRoutes.ready:
-              (_) => const Scaffold(body: Text('ready-destination')),
+          AppRoutes.voterSupportAssistant:
+              (_) => const VoterSupportAssistantScreen(),
         },
       ),
     );
@@ -352,7 +353,41 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
 
-    expect(find.text('ready-destination'), findsOneWidget);
+    expect(find.text('Voter Support Assistant'), findsWidgets);
+    expect(find.byKey(const Key('voter-support-price')), findsOneWidget);
+
+    expect(find.byKey(const Key('voter-support-book-now')), findsOneWidget);
+    expect(find.text('Book Now'), findsOneWidget);
+    expect(find.text('Secure Payment'), findsNothing);
+  });
+
+  testWidgets('last campaign template proceeds to voter support', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        CampaignTemplatesScreen(
+          products: [campaignTemplateProducts.first],
+          service: MerchandiseService(
+            client: MockClient(
+              (_) async => http.Response('{"error":"unavailable"}', 503),
+            ),
+            baseUrls: const ['http://merchandise.test'],
+          ),
+        ),
+        routes: {
+          AppRoutes.voterSupportAssistant:
+              (_) => const VoterSupportAssistantScreen(),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.chevron_right).hitTestable());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Voter Support Assistant'), findsWidgets);
+    expect(find.byKey(const Key('voter-support-price')), findsOneWidget);
   });
 
   testWidgets(
