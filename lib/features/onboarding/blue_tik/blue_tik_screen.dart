@@ -90,9 +90,10 @@ class _BlueTikScreenState extends State<BlueTikScreen> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final wide = constraints.maxWidth >= 860;
+              final onSkip = () => AppNav.open(context, AppRoutes.voterLists);
               return Column(
                 children: [
-                  _BlueTikHeader(wide: wide, onSkip: () => AppNav.open(context, AppRoutes.voterLists)),
+                  _BlueTikHeader(wide: wide, onSkip: onSkip),
                   Expanded(
                     child: SingleChildScrollView(
                       padding: EdgeInsets.fromLTRB(
@@ -104,11 +105,30 @@ class _BlueTikScreenState extends State<BlueTikScreen> {
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 1040),
-                          child: _Sheet(
-                            wide: wide,
-                            disclaimer: l10n.line('blueTikDisclaimer'),
-                            onBack: () => AppNav.back(context, AppRoutes.social),
-                            onBook: open,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _Sheet(
+                                wide: wide,
+                                disclaimer: l10n.line('blueTikDisclaimer'),
+                                onBack: () =>
+                                    AppNav.back(context, AppRoutes.social),
+                                onBook: open,
+                              ),
+                              // Mobile only: place the Skip button on the
+                              // right side, just below the Book Now content.
+                              // Web keeps the button in the top bar unchanged.
+                              if (!wide) ...[
+                                const SizedBox(height: 16),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: CircularSkipButton(
+                                    key: const Key('blue-tik-skip'),
+                                    onPressed: onSkip,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                       ),
@@ -134,6 +154,8 @@ class _BlueTikHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final gap = wide ? 8.0 : 6.0;
+    // Web keeps the Skip button in the top bar. On mobile the button is
+    // rendered below the Book Now content instead, so it is omitted here.
     final controls = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -142,8 +164,13 @@ class _BlueTikHeader extends StatelessWidget {
         wide
             ? const LanguageSelector(horizontalPadding: 8)
             : const LanguageSelector(),
-        SizedBox(width: gap),
-        CircularSkipButton(onPressed: onSkip),
+        if (wide) ...[
+          SizedBox(width: gap),
+          CircularSkipButton(
+            key: const Key('blue-tik-skip'),
+            onPressed: onSkip,
+          ),
+        ],
       ],
     );
     return Padding(
@@ -221,9 +248,15 @@ class _Sheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BlueTikBackButton(onPressed: onBack),
-            const SizedBox(height: 6),
-            _Heading(wide: wide),
+            // Back button on the left, heading on its right, same row.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BlueTikBackButton(onPressed: onBack),
+                SizedBox(width: wide ? 14 : 10),
+                Expanded(child: _Heading(wide: wide)),
+              ],
+            ),
             const SizedBox(height: 22),
             _IndividualCards(wide: wide, onBook: onBook),
             const SizedBox(height: 16),

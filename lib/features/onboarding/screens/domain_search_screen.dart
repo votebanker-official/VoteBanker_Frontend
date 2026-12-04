@@ -5,7 +5,7 @@ import '../../../app/routing/app_router.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/constants/app_assets.dart';
-import '../../../core/widgets/circular_skip_button.dart';
+import '../../../core/widgets/skip_button_overlay.dart';
 import '../../../core/widgets/language_selector.dart';
 import '../../../core/widgets/theme_toggle.dart';
 import '../models/domain_suggestion.dart';
@@ -246,24 +246,22 @@ class _DomainSearchScreenState extends State<DomainSearchScreen> {
                     alignment: Alignment.topCenter,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 1120),
-                      child: SingleChildScrollView(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: EdgeInsets.fromLTRB(
-                          constraints.maxWidth < 700 ? 16 : 28,
-                          20,
-                          constraints.maxWidth < 700 ? 16 : 28,
-                          20,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: CircularSkipButton(onPressed: _skipDomain),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
+                      child: SkipButtonOverlay(
+                        onPressed: _skipDomain,
+                        contentMaxWidth: 1120,
+                        child: SingleChildScrollView(
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding: EdgeInsets.fromLTRB(
+                            constraints.maxWidth < 700 ? 16 : 28,
+                            20,
+                            constraints.maxWidth < 700 ? 16 : 28,
+                            20,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
                               l10n.domainTitle,
                               style: TextStyle(
                                 color: DomainPickerColors.text,
@@ -393,6 +391,7 @@ class _DomainSearchScreenState extends State<DomainSearchScreen> {
                       ),
                     ),
                   ),
+                ),
                 ),
                 _DomainFooter(
                   backLabel: l10n.back,

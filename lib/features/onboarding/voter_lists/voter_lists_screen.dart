@@ -27,18 +27,14 @@ class VoterListsScreen extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 800;
+            final onSkip = () => AppRouter.open(
+              context,
+              AppRoutes.campaignTemplates,
+              arguments: false,
+            );
             return Column(
               children: [
-                _TopBar(
-                  wide: wide,
-                  onSkip:
-                      () =>
-                          AppRouter.open(
-                            context,
-                            AppRoutes.campaignTemplates,
-                            arguments: false,
-                          ),
-                ),
+                _TopBar(wide: wide, onSkip: onSkip),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(
@@ -51,21 +47,42 @@ class VoterListsScreen extends StatelessWidget {
                       alignment: Alignment.topCenter,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 720),
-                        child: _IntroCard(
-                          wide: wide,
-                          onOpen: () {
-                            final target =
-                                recordsUrl ?? AppConfig.vrmRecordsUrl;
-                            if (target.trim().isEmpty) {
-                              AppRouter.open(context, AppRoutes.vrmRecords);
-                            } else {
-                              openVoterRecords(
-                                context,
-                                target,
-                                redirect: redirect,
-                              );
-                            }
-                          },
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _IntroCard(
+                              wide: wide,
+                              onOpen: () {
+                                final target =
+                                    recordsUrl ?? AppConfig.vrmRecordsUrl;
+                                if (target.trim().isEmpty) {
+                                  AppRouter.open(
+                                    context,
+                                    AppRoutes.vrmRecords,
+                                  );
+                                } else {
+                                  openVoterRecords(
+                                    context,
+                                    target,
+                                    redirect: redirect,
+                                  );
+                                }
+                              },
+                            ),
+                            // Mobile only: place the Skip button on the right
+                            // side, just below the voter-list content. Web
+                            // keeps the button in the top bar unchanged.
+                            if (!wide) ...[
+                              const SizedBox(height: 16),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: CircularSkipButton(
+                                  key: const Key('voter-lists-skip'),
+                                  onPressed: onSkip,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
@@ -121,11 +138,15 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final gap = wide ? 8.0 : 6.0;
+    // Web keeps the Skip button in the top bar. On mobile the button is
+    // rendered below the voter-list content instead, so it is omitted here.
     final controls = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CircularSkipButton(onPressed: onSkip),
-        SizedBox(width: gap),
+        if (wide) ...[
+          CircularSkipButton(onPressed: onSkip),
+          SizedBox(width: gap),
+        ],
         wide
             ? const LanguageSelector(horizontalPadding: 8)
             : const LanguageSelector(),

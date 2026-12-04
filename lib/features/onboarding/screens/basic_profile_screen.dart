@@ -16,7 +16,7 @@ import '../../../core/services/auth_service.dart';
 import '../../../core/utils/person_name.dart';
 import '../../../core/services/selfie_capture.dart';
 import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/circular_skip_button.dart';
+import '../../../core/widgets/skip_button_overlay.dart';
 import '../../../core/widgets/language_selector.dart';
 import '../../../core/widgets/theme_toggle.dart';
 import '../../website/services/portfolio_store.dart';
@@ -969,16 +969,19 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
                   },
                 ),
                 Expanded(
-                  child: SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.fromLTRB(
-                      wide ? 28 : 16,
-                      4,
-                      wide ? 28 : 16,
-                      32,
-                    ),
-                    child: Theme(
+                  child: SkipButtonOverlay(
+                    onPressed: _skipForNow,
+                    contentMaxWidth: 1200,
+                    child: SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: EdgeInsets.fromLTRB(
+                        wide ? 28 : 16,
+                        4,
+                        wide ? 28 : 16,
+                        32,
+                      ),
+                      child: Theme(
                       data: Theme.of(context).copyWith(
                         inputDecorationTheme: Theme.of(
                           context,
@@ -1015,13 +1018,6 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: CircularSkipButton(
-                                  onPressed: _skipForNow,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
                               SizedBox(
                                 height: wide ? 148 : 124,
                                 child: ClipRRect(
@@ -1263,6 +1259,7 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
                                 ),
                               ),
                             ],
+                          ),
                           ),
                         ),
                       ),

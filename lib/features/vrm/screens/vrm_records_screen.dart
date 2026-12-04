@@ -6,7 +6,7 @@ import '../../../app/routing/app_router.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/utils/person_name.dart';
-import '../../../core/widgets/circular_skip_button.dart';
+import '../../../core/widgets/skip_button_overlay.dart';
 import '../models/vrm_voter_record.dart';
 import '../services/vrm_service.dart';
 import '../../social_media/social_contact_links.dart';
@@ -205,30 +205,26 @@ class _VrmRecordsScreenState extends State<VrmRecordsScreen> {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1120),
-            child: SizedBox(
-              width: double.infinity,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      wide ? 24 : 12,
-                      12,
-                      wide ? 24 : 12,
-                      0,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: CircularSkipButton(
-                            key: const Key('vrm-records-skip'),
-                            onPressed: _skipToCampaignTemplates,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        _RecordsHeader(
+            child: SkipButtonOverlay(
+              onPressed: _skipToCampaignTemplates,
+              contentMaxWidth: 1120,
+              buttonKey: const Key('vrm-records-skip'),
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        wide ? 24 : 12,
+                        12,
+                        wide ? 24 : 12,
+                        0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _RecordsHeader(
                           title: l10n.cardVrm,
                           countLabel: l10n
                               .line('vrmRecordCount')
@@ -265,16 +261,17 @@ class _VrmRecordsScreenState extends State<VrmRecordsScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+const SizedBox(height: 12),
                   Expanded(child: _body(context, l10n, wide)),
                 ],
               ),
             ),
+            ),
           ),
         ),
-      ),
-    );
-  }
+        ),
+      );
+    }
 
   Widget _body(BuildContext context, AppLocalizations l10n, bool wide) {
     final pad = EdgeInsets.fromLTRB(wide ? 24 : 12, 0, wide ? 24 : 12, 28);

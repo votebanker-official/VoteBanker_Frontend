@@ -13,7 +13,7 @@ import '../../../core/services/auth_service.dart';
 import '../../../core/services/onboarding_progress_service.dart';
 import '../../../core/services/profile_service.dart';
 import '../../../core/utils/person_name.dart';
-import '../../../core/widgets/circular_skip_button.dart';
+import '../../../core/widgets/skip_button_overlay.dart';
 import '../../../core/widgets/language_selector.dart';
 import '../../../core/widgets/theme_toggle.dart';
 import '../../website/services/portfolio_store.dart';
@@ -799,16 +799,10 @@ class _DesktopLogin extends StatelessWidget {
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: CircularSkipButton(onPressed: onSkip),
-                      ),
-                      const SizedBox(height: 8),
-                      _LoginCard(child: form),
-                    ],
+                  child: SkipButtonOverlay(
+                    onPressed: onSkip,
+                    contentMaxWidth: 420,
+                    child: _LoginCard(child: form),
                   ),
                 ),
               ),
@@ -857,16 +851,10 @@ class _TabletLogin extends StatelessWidget {
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: CircularSkipButton(onPressed: onSkip),
-                      ),
-                      const SizedBox(height: 8),
-                      _LoginCard(child: form),
-                    ],
+                  child: SkipButtonOverlay(
+                    onPressed: onSkip,
+                    contentMaxWidth: 420,
+                    child: _LoginCard(child: form),
                   ),
                 ),
               ),
@@ -1305,39 +1293,38 @@ class _MobileLoginBody extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: CircularSkipButton(onPressed: onSkip),
-                    ),
-                    const SizedBox(height: 8),
-                    const _BrandLockup(),
-                    const SizedBox(height: 16),
-                    const _MobileCompanyBanner(),
-                    const SizedBox(height: 16),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: palette.surface,
-                        borderRadius: BorderRadius.circular(28),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x141677F2),
-                            blurRadius: 24,
-                            offset: Offset(0, 10),
-                          ),
-                        ],
+              child: SkipButtonOverlay(
+                onPressed: onSkip,
+                contentMaxWidth: 360,
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+                  child: Column(
+                    children: [
+                      const _BrandLockup(),
+                      const SizedBox(height: 16),
+                      const _MobileCompanyBanner(),
+                      const SizedBox(height: 16),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: palette.surface,
+                          borderRadius: BorderRadius.circular(28),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x141677F2),
+                              blurRadius: 24,
+                              offset: Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 26, 20, 8),
+                          child: child,
+                        ),
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 26, 20, 8),
-                        child: child,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
