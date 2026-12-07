@@ -8,7 +8,7 @@ import '../../website/services/leader_profile_binding.dart';
 import '../../website/services/website_services.dart';
 import '../models/onboarding_draft.dart';
 
-/// Session state for onboarding. Nothing here is sent to a server.
+/// Shared onboarding session state; persistence is handled by the services.
 class OnboardingController {
   OnboardingController() : locale = ValueNotifier(const Locale('en'));
 
@@ -21,8 +21,8 @@ class OnboardingController {
   bool portfolioRestored = false;
   bool websiteBuilderRestored = false;
 
-  /// When true, local/remote website drafts must not refill this session
-  /// (set by "Skip for now" so another account's cached profile cannot return).
+  /// When true, local/remote website drafts must not refill this session after
+  /// leaving a signed-in account for guest onboarding.
   bool ignoreStoredWebsiteDrafts = false;
 
   void setLanguageCode(String code) {
@@ -50,7 +50,8 @@ class OnboardingController {
     draft.selectedDomain = domain;
   }
 
-  /// Clears profile and website state when "Skip for now" is selected.
+  /// Clears in-memory state when switching from a signed-in account to guest
+  /// onboarding. This does not delete the account's saved profile.
   void clearForGuestSkip() {
     draft
       ..fullName = ''

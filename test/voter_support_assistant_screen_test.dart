@@ -27,7 +27,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Voter Support Assistant'), findsWidgets);
+    expect(find.text('Personal Vote Banker'), findsWidgets);
     expect(find.byKey(const Key('voter-support-price')), findsOneWidget);
   });
 
@@ -49,7 +49,7 @@ void main() {
       await tester.pumpWidget(_app(const VoterSupportAssistantScreen()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Voter Support Assistant'), findsWidgets);
+      expect(find.text('Personal Vote Banker'), findsWidgets);
       expect(find.text('Manage follow-ups'), findsOneWidget);
       expect(find.text('Get regular updates'), findsOneWidget);
       expect(find.text('Dedicated voter support'), findsOneWidget);
@@ -168,7 +168,13 @@ void main() {
       );
 
       await tester.pumpWidget(
-        _app(VoterSupportAssistantScreen(bookingService: service)),
+        _app(
+          VoterSupportAssistantScreen(bookingService: service),
+          routes: {
+            AppRoutes.ready:
+                (_) => const Scaffold(body: Text('ready-destination')),
+          },
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -216,7 +222,7 @@ void main() {
       expect(find.text('Booking Confirmed!'), findsOneWidget);
       expect(
         find.text(
-          'Your Voter Support Assistant booking has been successfully confirmed.',
+          'Your Personal Vote Banker booking has been successfully confirmed.',
         ),
         findsOneWidget,
       );
@@ -228,10 +234,8 @@ void main() {
         find.byKey(const Key('voter-support-booking-confirmation-ok')),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(VoterSupportAssistantScreen), findsOneWidget);
-
-      await tester.tap(find.byKey(const Key('voter-support-book-now')));
-      await tester.pumpAndSettle();
+      expect(find.text('ready-destination'), findsOneWidget);
+      expect(find.byType(VoterSupportAssistantScreen), findsNothing);
       expect(requestCount, 1);
     },
   );
@@ -263,7 +267,13 @@ void main() {
       baseUrls: const ['https://backend.test'],
     );
     await tester.pumpWidget(
-      _app(VoterSupportAssistantScreen(bookingService: service)),
+      _app(
+        VoterSupportAssistantScreen(bookingService: service),
+        routes: {
+          AppRoutes.ready:
+              (_) => const Scaffold(body: Text('ready-destination')),
+        },
+      ),
     );
     await tester.pumpAndSettle();
 

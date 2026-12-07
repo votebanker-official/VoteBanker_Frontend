@@ -40,7 +40,7 @@ class _WebsiteSectionsScreenState extends State<WebsiteSectionsScreen> {
     final website = OnboardingScope.of(context).website;
 
     return OnboardingFrame(
-      skipAction: () => AppRouter.open(context, AppRoutes.speechPreview),
+      skipAction: () => AppRouter.open(context, AppRoutes.websiteGenerating),
       child: AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

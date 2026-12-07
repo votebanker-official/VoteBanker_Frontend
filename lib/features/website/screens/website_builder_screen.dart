@@ -8,6 +8,7 @@ import '../../../app/localization/app_localizations.dart';
 import '../../../app/routing/app_router.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../core/services/auth_service.dart';
 import '../../../core/widgets/circular_skip_button.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/secondary_button.dart';
@@ -307,7 +308,23 @@ class _WebsiteBuilderScreenState extends State<WebsiteBuilderScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(AppLocalizations.of(context).line('wbDraftSaved')),
+        content: Text(
+          _remoteSaveFailed
+              ? 'Website draft could not be saved. Please try again.'
+              : AppLocalizations.of(context).line('wbDraftSaved'),
+        ),
+      ),
+    );
+  }
+
+  bool get _remoteSaveFailed =>
+      AuthService.instance.isSignedIn &&
+      WebsiteBuilderStore.instance.saveState.value == WebsiteSaveState.error;
+
+  void _showSaveError() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Website draft could not be saved. Please try again.'),
       ),
     );
   }
@@ -356,6 +373,11 @@ class _WebsiteBuilderScreenState extends State<WebsiteBuilderScreen> {
       return;
     }
     await WebsiteBuilderStore.instance.saveNow(_draft);
+    if (!mounted) return;
+    if (_remoteSaveFailed) {
+      _showSaveError();
+      return;
+    }
     if (_step >= _totalSteps) return;
     setState(() => _step += 1);
   }
@@ -380,6 +402,10 @@ class _WebsiteBuilderScreenState extends State<WebsiteBuilderScreen> {
     _draft.status = WebsiteStatus.pendingPayment;
     await WebsiteBuilderStore.instance.saveNow(_draft);
     if (!mounted) return;
+    if (_remoteSaveFailed) {
+      _showSaveError();
+      return;
+    }
     AppRouter.open(context, AppRoutes.websitePurchase);
   }
 
@@ -396,6 +422,14 @@ class _WebsiteBuilderScreenState extends State<WebsiteBuilderScreen> {
       _publishError = null;
     });
     await WebsiteBuilderStore.instance.saveNow(_draft);
+    if (!mounted) return;
+    if (_remoteSaveFailed) {
+      setState(() {
+        _publishing = false;
+        _publishError = 'Website draft could not be saved. Please try again.';
+      });
+      return;
+    }
     final result = await WebsiteBuilderApi.instance.publish(_draft);
     if (!mounted) return;
     setState(() => _publishing = false);
@@ -414,12 +448,24 @@ class _WebsiteBuilderScreenState extends State<WebsiteBuilderScreen> {
       });
       return;
     }
+
     if (result.draft != null) {
       _draft = result.draft!;
       OnboardingScope.of(context).websiteBuilder = _draft;
       await WebsiteBuilderStore.instance.saveLocal(_draft);
     }
     setState(() {});
+  }
+
+  Future<void> _skipOnboarding() async {
+    _syncDraft();
+    await WebsiteBuilderStore.instance.saveNow(_draft);
+    if (!mounted) return;
+    if (_remoteSaveFailed) {
+      _showSaveError();
+      return;
+    }
+    AppRouter.open(context, AppRoutes.domain);
   }
 
   Future<void> _pickGallery() async {
@@ -488,13 +534,7 @@ class _WebsiteBuilderScreenState extends State<WebsiteBuilderScreen> {
                 alignment: Alignment.centerRight,
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: CircularSkipButton(
-                    onPressed: () {
-                      _syncDraft();
-                      unawaited(WebsiteBuilderStore.instance.saveNow(_draft));
-                      AppRouter.open(context, AppRoutes.speechPreview);
-                    },
-                  ),
+                  child: CircularSkipButton(onPressed: _skipOnboarding),
                 ),
               ),
             BuilderProgressBar(

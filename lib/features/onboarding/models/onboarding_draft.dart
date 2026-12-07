@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
-/// In-memory onboarding values for the current session.
-/// A profile repository can replace this when the API exists.
+/// Onboarding values shared by screens and persisted through the profile API.
 class OnboardingDraft {
   String selectedLanguage = 'en';
   String fullName = '';

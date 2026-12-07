@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,8 @@ import 'package:flutter/material.dart';
 import '../../../app/localization/app_localizations.dart';
 import '../../../app/routing/app_router.dart';
 import '../../../core/constants/app_assets.dart';
+import '../../../core/services/auth_service.dart';
+import '../../../core/services/profile_service.dart';
 import '../../../core/widgets/language_selector.dart';
 import '../../../core/widgets/mobile_bottom_nav.dart';
 import '../../../core/widgets/theme_toggle.dart';
@@ -15,7 +18,9 @@ import '../widgets/dashboard_colors.dart';
 import '../widgets/dashboard_sidebar.dart';
 
 class DashboardPlaceholderScreen extends StatefulWidget {
-  const DashboardPlaceholderScreen({super.key});
+  const DashboardPlaceholderScreen({this.profileService, super.key});
+
+  final ProfileService? profileService;
 
   @override
   State<DashboardPlaceholderScreen> createState() =>
@@ -27,18 +32,25 @@ class _DashboardPlaceholderScreenState
   final _search = TextEditingController();
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
+  ProfileService get _profileService =>
+      widget.profileService ?? ProfileService.instance;
+
   @override
   void initState() {
     super.initState();
     AdminAccess.instance.addListener(_onAdmin);
+    ProfileService.instance.addProfilePhotoListener(_onProfilePhotoChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) AdminAccess.instance.reload();
+      if (!mounted) return;
+      AdminAccess.instance.reload();
+      unawaited(_loadProfile());
     });
   }
 
   @override
   void dispose() {
     AdminAccess.instance.removeListener(_onAdmin);
+    ProfileService.instance.removeProfilePhotoListener(_onProfilePhotoChanged);
     _search.dispose();
     super.dispose();
   }
@@ -47,11 +59,50 @@ class _DashboardPlaceholderScreenState
     if (mounted) setState(() {});
   }
 
+  void _onProfilePhotoChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _loadProfile() async {
+    final session = AuthService.instance.session;
+    if (session == null || session.accessToken.isEmpty) return;
+
+    Map<String, dynamic>? profile;
+    try {
+      profile = await _profileService.fetchProfileForPortfolio();
+    } on ProfileServiceException catch (error) {
+      debugPrint('Dashboard profile refresh failed: ${error.code}');
+      return;
+    }
+    if (!mounted) return;
+    final draft = OnboardingScope.of(context).draft;
+    if (profile == null) {
+      if (AuthService.instance.session != null &&
+          !draft.photoPendingUpload &&
+          !draft.photoRemoved) {
+        draft
+          ..photoBytes = null
+          ..profilePhotoUrl = '';
+        setState(() {});
+      }
+      return;
+    }
+    ProfileService.applyProfile(draft, profile);
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = DashboardColors.of(context);
     final draft = OnboardingScope.of(context).draft;
+    final savedPhotoUrl = draft.profilePhotoUrl.trim();
+    final photoUrl =
+        draft.photoPendingUpload || draft.photoRemoved
+            ? ''
+            : savedPhotoUrl.isNotEmpty
+            ? savedPhotoUrl
+            : AuthService.instance.session?.avatarUrl.trim() ?? '';
     final name = formatPersonName(draft.fullName);
     final greeting = name.isEmpty ? l10n.welcomeTitle : l10n.welcomeBack(name);
     final modules = _modules(l10n);
@@ -106,11 +157,11 @@ class _DashboardPlaceholderScreenState
           return _MobileDashboard(
             scaffoldKey: _scaffoldKey,
             colors: colors,
-            greeting:
-                name.isEmpty ? l10n.welcomeTitle : l10n.welcomeBack(name),
+            greeting: name.isEmpty ? l10n.welcomeTitle : l10n.welcomeBack(name),
             subtitle: l10n.dashboardSubtitle,
             status: l10n.line('dashCampaignActive'),
             photo: draft.photoBytes,
+            photoUrl: photoUrl,
             modules: modules,
             sidebar: sidebar,
             l10n: l10n,
@@ -141,6 +192,7 @@ class _DashboardPlaceholderScreenState
                         colors: colors,
                         wide: wide,
                         photo: draft.photoBytes,
+                        photoUrl: photoUrl,
                         search: _search,
                         onSearch: () => setState(() {}),
                         onMenu: () => _scaffoldKey.currentState?.openDrawer(),
@@ -166,6 +218,7 @@ class _DashboardPlaceholderScreenState
                                   subtitle: l10n.dashboardSubtitle,
                                   status: l10n.line('dashCampaignActive'),
                                   photo: draft.photoBytes,
+                                  photoUrl: photoUrl,
                                 ),
                                 const SizedBox(height: 16),
                                 if (visible.isEmpty)
@@ -299,6 +352,7 @@ class _TopBar extends StatelessWidget {
     required this.colors,
     required this.wide,
     required this.photo,
+    required this.photoUrl,
     required this.search,
     required this.onSearch,
     required this.onMenu,
@@ -307,6 +361,7 @@ class _TopBar extends StatelessWidget {
   final DashboardColors colors;
   final bool wide;
   final Uint8List? photo;
+  final String photoUrl;
   final TextEditingController search;
   final VoidCallback onSearch;
   final VoidCallback onMenu;
@@ -340,16 +395,6 @@ class _TopBar extends StatelessWidget {
         ),
       ),
     );
-    final avatar = CircleAvatar(
-      radius: 16,
-      backgroundColor: colors.accentSoft,
-      backgroundImage: photo == null ? null : MemoryImage(photo!),
-      child:
-          photo == null
-              ? Icon(Icons.person, size: 18, color: colors.accent)
-              : null,
-    );
-
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.topBar,
@@ -397,7 +442,11 @@ class _TopBar extends StatelessWidget {
                   const SizedBox(width: 8),
                   Icon(Icons.notifications_none, color: colors.accent),
                   const SizedBox(width: 10),
-                  avatar,
+                  _ProfileMenuButton(
+                    colors: colors,
+                    photo: photo,
+                    photoUrl: photoUrl,
+                  ),
                 ],
               );
             }
@@ -416,7 +465,11 @@ class _TopBar extends StatelessWidget {
                   const SizedBox(width: 8),
                   const LanguageSelector(),
                   const SizedBox(width: 8),
-                  avatar,
+                  _ProfileMenuButton(
+                    colors: colors,
+                    photo: photo,
+                    photoUrl: photoUrl,
+                  ),
                 ],
               );
             }
@@ -432,7 +485,11 @@ class _TopBar extends StatelessWidget {
                     Expanded(child: brand),
                     Icon(Icons.notifications_none, color: colors.accent),
                     const SizedBox(width: 8),
-                    avatar,
+                    _ProfileMenuButton(
+                      colors: colors,
+                      photo: photo,
+                      photoUrl: photoUrl,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -451,6 +508,188 @@ class _TopBar extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+enum _ProfileMenuAction { profile, settings, logout }
+
+class _ProfileMenuButton extends StatelessWidget {
+  const _ProfileMenuButton({
+    required this.colors,
+    required this.photo,
+    required this.photoUrl,
+    this.outlined = false,
+  });
+
+  final DashboardColors colors;
+  final Uint8List? photo;
+  final String photoUrl;
+  final bool outlined;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final fallbackIcon = Icon(
+      Icons.person,
+      key: const Key('dashboard-profile-photo-fallback'),
+      size: 18,
+      color: colors.accent,
+    );
+    final imageProvider =
+        photo == null ? _networkPhotoProvider(photoUrl) : MemoryImage(photo!);
+    final avatar = CircleAvatar(
+      radius: 16,
+      backgroundColor: colors.accentSoft,
+      child:
+          imageProvider == null
+              ? fallbackIcon
+              : ClipOval(
+                child: Image(
+                  image: imageProvider,
+                  key: const Key('dashboard-profile-photo'),
+                  width: 32,
+                  height: 32,
+                  fit: BoxFit.cover,
+                  frameBuilder: (
+                    context,
+                    child,
+                    frame,
+                    wasSynchronouslyLoaded,
+                  ) {
+                    if (wasSynchronouslyLoaded || frame != null) return child;
+                    return fallbackIcon;
+                  },
+                  errorBuilder: (context, error, stackTrace) => fallbackIcon,
+                ),
+              ),
+    );
+
+    return PopupMenuButton<_ProfileMenuAction>(
+      key: const Key('dashboard-profile-menu'),
+      tooltip: 'Profile menu',
+      onSelected: (action) => _selectProfileMenuAction(context, action),
+      itemBuilder:
+          (context) => [
+            PopupMenuItem(
+              value: _ProfileMenuAction.profile,
+              child: _ProfileMenuItem(
+                icon: Icons.person_outline,
+                label: l10n.line('profileMenuTitle'),
+              ),
+            ),
+            PopupMenuItem(
+              value: _ProfileMenuAction.settings,
+              child: _ProfileMenuItem(
+                icon: Icons.settings_outlined,
+                label: l10n.cardSettings,
+              ),
+            ),
+            const PopupMenuDivider(),
+            PopupMenuItem(
+              value: _ProfileMenuAction.logout,
+              child: _ProfileMenuItem(
+                icon: Icons.logout,
+                label: l10n.line('logout'),
+                isDestructive: true,
+              ),
+            ),
+          ],
+      child:
+          outlined
+              ? Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color:
+                        colors.isDark
+                            ? const Color(0xFF334155)
+                            : const Color(0xFFD6E2F0),
+                  ),
+                ),
+                child: avatar,
+              )
+              : avatar,
+    );
+  }
+}
+
+ImageProvider<Object>? _networkPhotoProvider(String value) {
+  final uri = Uri.tryParse(value.trim());
+  if (uri == null ||
+      uri.host.isEmpty ||
+      (uri.scheme != 'https' && uri.scheme != 'http')) {
+    return null;
+  }
+  return NetworkImage(uri.toString());
+}
+
+class _ProfileMenuItem extends StatelessWidget {
+  const _ProfileMenuItem({
+    required this.icon,
+    required this.label,
+    this.isDestructive = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isDestructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isDestructive ? const Color(0xFFDC2626) : null;
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: color),
+        const SizedBox(width: 12),
+        Text(label, style: TextStyle(color: color)),
+      ],
+    );
+  }
+}
+
+Future<void> _selectProfileMenuAction(
+  BuildContext context,
+  _ProfileMenuAction action,
+) async {
+  switch (action) {
+    case _ProfileMenuAction.profile:
+      AppRouter.open(context, AppRoutes.myPortfolio);
+    case _ProfileMenuAction.settings:
+      AppRouter.open(context, AppRoutes.settings);
+    case _ProfileMenuAction.logout:
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder:
+            (dialogContext) => AlertDialog(
+              content: Text(
+                AppLocalizations.of(dialogContext).line('logoutConfirmation'),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(
+                    AppLocalizations.of(dialogContext).line('cancelAction'),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFFDC2626),
+                  ),
+                  child: Text(
+                    AppLocalizations.of(dialogContext).line('logout'),
+                  ),
+                ),
+              ],
+            ),
+      );
+      if (confirmed != true) return;
+      await AuthService.instance.signOut();
+      if (!context.mounted) return;
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
   }
 }
 
@@ -564,6 +803,7 @@ class _WelcomeBanner extends StatelessWidget {
     required this.subtitle,
     required this.status,
     required this.photo,
+    required this.photoUrl,
   });
 
   final DashboardColors colors;
@@ -571,6 +811,7 @@ class _WelcomeBanner extends StatelessWidget {
   final String subtitle;
   final String status;
   final Uint8List? photo;
+  final String photoUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -649,20 +890,77 @@ class _WelcomeBanner extends StatelessWidget {
                   ],
                 ),
               ),
-              if (photo != null) ...[
+              if (photo != null || photoUrl.trim().isNotEmpty) ...[
                 const SizedBox(width: 12),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.memory(
-                    photo!,
-                    width: wide ? 120 : 72,
-                    height: wide ? 120 : 72,
-                    fit: BoxFit.cover,
-                  ),
+                _DashboardWelcomeAvatar(
+                  colors: colors,
+                  photo: photo,
+                  photoUrl: photoUrl,
+                  size: wide ? 120 : 72,
                 ),
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashboardWelcomeAvatar extends StatelessWidget {
+  const _DashboardWelcomeAvatar({
+    required this.colors,
+    required this.photo,
+    required this.photoUrl,
+    required this.size,
+  });
+
+  final DashboardColors colors;
+  final Uint8List? photo;
+  final String photoUrl;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final provider =
+        photo == null ? _networkPhotoProvider(photoUrl) : MemoryImage(photo!);
+    final placeholder = Icon(
+      Icons.person,
+      key: const Key('dashboard-welcome-profile-photo-fallback'),
+      size: size * 0.47,
+      color: colors.accent,
+    );
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: ClipOval(
+        child: ColoredBox(
+          color: colors.isDark ? const Color(0xFF1E293B) : Colors.white,
+          child:
+              provider == null
+                  ? Center(child: placeholder)
+                  : Image(
+                    key: const Key('dashboard-welcome-profile-photo'),
+                    image: provider,
+                    width: size,
+                    height: size,
+                    fit: BoxFit.cover,
+                    frameBuilder: (
+                      context,
+                      child,
+                      frame,
+                      wasSynchronouslyLoaded,
+                    ) {
+                      if (wasSynchronouslyLoaded || frame != null) {
+                        return child;
+                      }
+                      return Center(child: placeholder);
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      return Center(child: placeholder);
+                    },
+                  ),
         ),
       ),
     );
@@ -721,8 +1019,20 @@ class _Overview extends StatelessWidget {
         const Color(0xFF2563EB),
         Icons.groups,
       ),
-      _Stat(l10n.line('dashEngaged'), '8,200', '15%', const Color(0xFF7C3AED), Icons.trending_up),
-      _Stat(l10n.line('dashReach'), '2.5M', '20%', const Color(0xFF10B981), Icons.campaign),
+      _Stat(
+        l10n.line('dashEngaged'),
+        '8,200',
+        '15%',
+        const Color(0xFF7C3AED),
+        Icons.trending_up,
+      ),
+      _Stat(
+        l10n.line('dashReach'),
+        '2.5M',
+        '20%',
+        const Color(0xFF10B981),
+        Icons.campaign,
+      ),
       _Stat(
         l10n.line('dashEngagementRate'),
         '95%',
@@ -909,7 +1219,13 @@ class _ChartGridPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: 26);
-      painter.paint(canvas, Offset(0, (y - painter.height / 2).clamp(0, size.height - painter.height)));
+      painter.paint(
+        canvas,
+        Offset(
+          0,
+          (y - painter.height / 2).clamp(0, size.height - painter.height),
+        ),
+      );
     }
   }
 
@@ -944,8 +1260,7 @@ class _ReachPainter extends CustomPainter {
     final path = Path();
     final shape = Path();
     for (var i = 0; i < points.length; i++) {
-      final x =
-          inset + (size.width - inset) * (i / (points.length - 1));
+      final x = inset + (size.width - inset) * (i / (points.length - 1));
       final y = size.height * points[i];
       if (i == 0) {
         path.moveTo(x, y);
@@ -1182,6 +1497,7 @@ class _MobileDashboard extends StatefulWidget {
     required this.subtitle,
     required this.status,
     required this.photo,
+    required this.photoUrl,
     required this.modules,
     required this.sidebar,
     required this.l10n,
@@ -1193,6 +1509,7 @@ class _MobileDashboard extends StatefulWidget {
   final String subtitle;
   final String status;
   final Uint8List? photo;
+  final String photoUrl;
   final List<_Module> modules;
   final Widget Function({VoidCallback? onNavigate}) sidebar;
   final AppLocalizations l10n;
@@ -1231,8 +1548,7 @@ class _MobileDashboardState extends State<_MobileDashboard> {
               Align(
                 alignment: Alignment.centerRight,
                 child: IconButton(
-                  tooltip:
-                      MaterialLocalizations.of(context).closeButtonTooltip,
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: Icon(Icons.close, color: widget.colors.text),
                 ),
@@ -1267,10 +1583,8 @@ class _MobileDashboardState extends State<_MobileDashboard> {
                   _MobileHeader(
                     colors: widget.colors,
                     photo: widget.photo,
-                    onMenu: () => widget.scaffoldKey.currentState
-                        ?.openDrawer(),
-                    onProfile: () =>
-                        _open(context, AppRoutes.myPortfolio),
+                    photoUrl: widget.photoUrl,
+                    onMenu: () => widget.scaffoldKey.currentState?.openDrawer(),
                     onBack: () => AppRouter.backFromDashboard(context),
                   ),
                   Expanded(
@@ -1285,6 +1599,7 @@ class _MobileDashboardState extends State<_MobileDashboard> {
                           subtitle: widget.subtitle,
                           status: widget.status,
                           photo: widget.photo,
+                          photoUrl: widget.photoUrl,
                         ),
                         const SizedBox(height: 22),
                         _SectionLabel(
@@ -1294,25 +1609,24 @@ class _MobileDashboardState extends State<_MobileDashboard> {
                         const SizedBox(height: 12),
                         GridView.builder(
                           shrinkWrap: true,
-                          physics:
-                              const NeverScrollableScrollPhysics(),
+                          physics: const NeverScrollableScrollPhysics(),
                           itemCount: widget.modules.length,
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            mainAxisExtent: 76,
-                          ),
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                mainAxisExtent: 76,
+                              ),
                           itemBuilder: (context, index) {
                             final module = widget.modules[index];
                             return _MobileWorkspaceCard(
                               colors: widget.colors,
                               module: module,
-                              tone: _workspaceTones[
-                                  index % _workspaceTones.length],
-                              onTap: () =>
-                                  _open(context, _routeFor(module)),
+                              tone:
+                                  _workspaceTones[index %
+                                      _workspaceTones.length],
+                              onTap: () => _open(context, _routeFor(module)),
                             );
                           },
                         ),
@@ -1322,8 +1636,7 @@ class _MobileDashboardState extends State<_MobileDashboard> {
                           message:
                               'Your campaign is active — keep your community engaged',
                           action: widget.l10n.line('dashStartCampaign'),
-                          onStart: () =>
-                              _open(context, AppRoutes.merchandise),
+                          onStart: () => _open(context, AppRoutes.merchandise),
                         ),
                         const SizedBox(height: 22),
                         _MobileCampaignSection(
@@ -1399,15 +1712,15 @@ class _MobileHeader extends StatelessWidget {
   const _MobileHeader({
     required this.colors,
     required this.photo,
+    required this.photoUrl,
     required this.onMenu,
-    required this.onProfile,
     required this.onBack,
   });
 
   final DashboardColors colors;
   final Uint8List? photo;
+  final String photoUrl;
   final VoidCallback onMenu;
-  final VoidCallback onProfile;
   final VoidCallback onBack;
 
   @override
@@ -1479,28 +1792,11 @@ class _MobileHeader extends StatelessWidget {
                 ],
               ),
               const SizedBox(width: 12),
-              InkWell(
-                onTap: onProfile,
-                customBorder: const CircleBorder(),
-                child: Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: colors.isDark
-                          ? const Color(0xFF334155)
-                          : const Color(0xFFD6E2F0),
-                    ),
-                  ),
-                  child: CircleAvatar(
-                    radius: 16,
-                    backgroundColor: colors.accentSoft,
-                    backgroundImage: photo == null ? null : MemoryImage(photo!),
-                    child: photo == null
-                        ? Icon(Icons.person, size: 18, color: colors.accent)
-                        : null,
-                  ),
-                ),
+              _ProfileMenuButton(
+                colors: colors,
+                photo: photo,
+                photoUrl: photoUrl,
+                outlined: true,
               ),
             ],
           ),
@@ -1518,17 +1814,14 @@ class _MobileHeader extends StatelessWidget {
                     color: colors.accentSoft,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: colors.isDark
-                          ? const Color(0xFF334155)
-                          : const Color(0xFFD6E2F0),
+                      color:
+                          colors.isDark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFD6E2F0),
                       width: 1,
                     ),
                   ),
-                  child: Icon(
-                    Icons.arrow_back,
-                    color: colors.accent,
-                    size: 20,
-                  ),
+                  child: Icon(Icons.arrow_back, color: colors.accent, size: 20),
                 ),
               ),
             ],
@@ -1546,6 +1839,7 @@ class _MobileWelcome extends StatelessWidget {
     required this.subtitle,
     required this.status,
     required this.photo,
+    required this.photoUrl,
   });
 
   final DashboardColors colors;
@@ -1553,6 +1847,7 @@ class _MobileWelcome extends StatelessWidget {
   final String subtitle;
   final String status;
   final Uint8List? photo;
+  final String photoUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -1566,24 +1861,27 @@ class _MobileWelcome extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
-            colors: dark
-                ? const [
-                    Color(0xFF1D4ED8),
-                    Color(0xFF1E40AF),
-                    Color(0xFF0B1F3A),
-                  ]
-                : const [
-                    Color(0xFFDCEBFF),
-                    Color(0xFFEAF3FF),
-                    Color(0xFFF7FBFF),
-                  ],
+            colors:
+                dark
+                    ? const [
+                      Color(0xFF1D4ED8),
+                      Color(0xFF1E40AF),
+                      Color(0xFF0B1F3A),
+                    ]
+                    : const [
+                      Color(0xFFDCEBFF),
+                      Color(0xFFEAF3FF),
+                      Color(0xFFF7FBFF),
+                    ],
           ),
         ),
         child: SizedBox(
           height: 158,
           child: Stack(
             children: [
-              const Positioned.fill(child: CustomPaint(painter: _BannerArtPainter())),
+              const Positioned.fill(
+                child: CustomPaint(painter: _BannerArtPainter()),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 18, 96, 16),
                 child: Column(
@@ -1646,26 +1944,12 @@ class _MobileWelcome extends StatelessWidget {
               Positioned(
                 right: 18,
                 top: 36,
-                child: photo == null
-                    ? CircleAvatar(
-                        radius: 34,
-                        backgroundColor: dark
-                            ? const Color(0xFF1E293B)
-                            : Colors.white,
-                        child: Icon(
-                          Icons.person,
-                          color: colors.accent,
-                          size: 32,
-                        ),
-                      )
-                    : ClipOval(
-                        child: Image.memory(
-                          photo!,
-                          width: 68,
-                          height: 68,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
+                child: _DashboardWelcomeAvatar(
+                  colors: colors,
+                  photo: photo,
+                  photoUrl: photoUrl,
+                  size: 68,
+                ),
               ),
             ],
           ),
@@ -1680,21 +1964,24 @@ class _BannerArtPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final saffron = Paint()
-      ..color = const Color(0xFFFF8A1E).withValues(alpha: 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 18
-      ..strokeCap = StrokeCap.round;
-    final white = Paint()
-      ..color = Colors.white.withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 10
-      ..strokeCap = StrokeCap.round;
-    final green = Paint()
-      ..color = const Color(0xFF1F9D55).withValues(alpha: 0.8)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 16
-      ..strokeCap = StrokeCap.round;
+    final saffron =
+        Paint()
+          ..color = const Color(0xFFFF8A1E).withValues(alpha: 0.85)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 18
+          ..strokeCap = StrokeCap.round;
+    final white =
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 10
+          ..strokeCap = StrokeCap.round;
+    final green =
+        Paint()
+          ..color = const Color(0xFF1F9D55).withValues(alpha: 0.8)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 16
+          ..strokeCap = StrokeCap.round;
     final right = size.width - 8;
     canvas.drawLine(
       Offset(right - 70, 18),
@@ -1711,7 +1998,8 @@ class _BannerArtPainter extends CustomPainter {
       Offset(right + 8, size.height * 0.7),
       green,
     );
-    final skyline = Paint()..color = const Color(0xFF1E3A8A).withValues(alpha: 0.18);
+    final skyline =
+        Paint()..color = const Color(0xFF1E3A8A).withValues(alpha: 0.18);
     final base = size.height - 8;
     for (final building in const [
       [0.46, 18.0, 10.0],
@@ -1751,8 +2039,7 @@ class _MobileWorkspaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final enabled =
-        module.route != null || module.icon == Icons.person_outline;
+    final enabled = module.route != null || module.icon == Icons.person_outline;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1763,19 +2050,21 @@ class _MobileWorkspaceCard extends StatelessWidget {
             color: colors.isDark ? const Color(0xFF121A27) : Colors.white,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: colors.isDark
-                  ? const Color(0xFF243044)
-                  : const Color(0xFFEDF2F7),
+              color:
+                  colors.isDark
+                      ? const Color(0xFF243044)
+                      : const Color(0xFFEDF2F7),
             ),
-            boxShadow: colors.isDark
-                ? null
-                : const [
-                    BoxShadow(
-                      color: Color(0x120F2744),
-                      blurRadius: 16,
-                      offset: Offset(0, 6),
-                    ),
-                  ],
+            boxShadow:
+                colors.isDark
+                    ? null
+                    : const [
+                      BoxShadow(
+                        color: Color(0x120F2744),
+                        blurRadius: 16,
+                        offset: Offset(0, 6),
+                      ),
+                    ],
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -1833,12 +2122,12 @@ class _MobileEngageBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.isDark ? const Color(0xFF101826) : const Color(0xFFF3F8FF),
+        color:
+            colors.isDark ? const Color(0xFF101826) : const Color(0xFFF3F8FF),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: colors.isDark
-              ? const Color(0xFF1F8A4C)
-              : const Color(0xFFD7E7FA),
+          color:
+              colors.isDark ? const Color(0xFF1F8A4C) : const Color(0xFFD7E7FA),
         ),
       ),
       child: Padding(
@@ -1853,11 +2142,7 @@ class _MobileEngageBanner extends StatelessWidget {
               child: const SizedBox(
                 width: 40,
                 height: 40,
-                child: Icon(
-                  Icons.campaign,
-                  color: Color(0xFFF97316),
-                  size: 22,
-                ),
+                child: Icon(Icons.campaign, color: Color(0xFFF97316), size: 22),
               ),
             ),
             const SizedBox(width: 10),
@@ -1955,19 +2240,15 @@ class _MobileCampaignSection extends StatelessWidget {
             crossAxisSpacing: 12,
             mainAxisExtent: 112,
           ),
-          itemBuilder: (context, index) => _MobileMetricCard(
-            colors: colors,
-            stat: stats[index],
-          ),
+          itemBuilder:
+              (context, index) =>
+                  _MobileMetricCard(colors: colors, stat: stats[index]),
         ),
         const SizedBox(height: 22),
         Row(
           children: [
             Expanded(
-              child: _SectionLabel(
-                colors: colors,
-                title: 'Campaign Activity',
-              ),
+              child: _SectionLabel(colors: colors, title: 'Campaign Activity'),
             ),
             const SizedBox(width: 8),
             DecoratedBox(
@@ -1975,13 +2256,17 @@ class _MobileCampaignSection extends StatelessWidget {
                 color: colors.isDark ? const Color(0xFF172033) : Colors.white,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: colors.isDark
-                      ? const Color(0xFF243044)
-                      : const Color(0xFFE6EDF5),
+                  color:
+                      colors.isDark
+                          ? const Color(0xFF243044)
+                          : const Color(0xFFE6EDF5),
                 ),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -2003,9 +2288,10 @@ class _MobileCampaignSection extends StatelessWidget {
             color: colors.isDark ? const Color(0xFF101826) : Colors.white,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: colors.isDark
-                  ? const Color(0xFF243044)
-                  : const Color(0xFFEDF2F7),
+              color:
+                  colors.isDark
+                      ? const Color(0xFF243044)
+                      : const Color(0xFFEDF2F7),
             ),
           ),
           child: const SizedBox(
@@ -2029,12 +2315,16 @@ class _MobileMetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = colors.isDark
-        ? Color.alphaBlend(
-            stat.color.withValues(alpha: 0.22),
-            const Color(0xFF101826),
-          )
-        : Color.alphaBlend(stat.color.withValues(alpha: 0.14), Colors.white);
+    final background =
+        colors.isDark
+            ? Color.alphaBlend(
+              stat.color.withValues(alpha: 0.22),
+              const Color(0xFF101826),
+            )
+            : Color.alphaBlend(
+              stat.color.withValues(alpha: 0.14),
+              Colors.white,
+            );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: background,
@@ -2075,9 +2365,10 @@ class _MobileMetricCard extends StatelessWidget {
               Text(
                 '↑ ${stat.change}',
                 style: TextStyle(
-                  color: colors.isDark
-                      ? const Color(0xFF4ADE80)
-                      : const Color(0xFF16A34A),
+                  color:
+                      colors.isDark
+                          ? const Color(0xFF4ADE80)
+                          : const Color(0xFF16A34A),
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -2109,4 +2400,3 @@ class _MobileChart extends StatelessWidget {
     );
   }
 }
-

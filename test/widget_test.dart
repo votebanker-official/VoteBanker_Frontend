@@ -28,6 +28,17 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
+  testWidgets('initial route notifications do not rebuild during mounting', (
+    tester,
+  ) async {
+    await _setSurface(tester, const Size(1280, 900));
+    await tester.pumpWidget(const VoteBankerApp());
+
+    expect(tester.takeException(), isNull);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'english is the default and every language updates the login screen',
     (tester) async {

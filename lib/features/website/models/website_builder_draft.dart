@@ -63,9 +63,10 @@ abstract final class ProjectStatus {
 }
 
 class MediaRef {
-  MediaRef({this.url = '', this.base64, this.caption = ''});
+  MediaRef({this.url = '', this.path = '', this.base64, this.caption = ''});
 
   String url;
+  String path;
   String? base64;
   String caption;
 
@@ -82,6 +83,7 @@ class MediaRef {
 
   Map<String, dynamic> toJson({bool includeBase64 = true}) => {
     'url': url,
+    if (path.isNotEmpty) 'path': path,
     if (includeBase64 && base64 != null) 'base64': base64,
     'caption': caption,
   };
@@ -89,6 +91,7 @@ class MediaRef {
   static MediaRef fromJson(Map<String, dynamic> json) {
     return MediaRef(
       url: json['url'] as String? ?? '',
+      path: json['path'] as String? ?? '',
       base64: json['base64'] as String? ?? json['imageBase64'] as String?,
       caption: json['caption'] as String? ?? '',
     );

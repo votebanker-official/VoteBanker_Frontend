@@ -19,8 +19,6 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/skip_button_overlay.dart';
 import '../../../core/widgets/language_selector.dart';
 import '../../../core/widgets/theme_toggle.dart';
-import '../../website/services/portfolio_store.dart';
-import '../../website/services/website_builder_store.dart';
 import '../data/assembly_constituency.dart';
 import '../data/contact_number.dart';
 import '../data/location_catalog.dart';
@@ -86,8 +84,6 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
   /// Facebook name placed in the field before a saved profile comes back.
   String? _socialNamePrefill;
 
-  /// Bumped when the user skips so a late GET /api/profile cannot fill the draft.
-  int _profileLoadToken = 0;
   var _saving = false;
 
   @override
@@ -217,14 +213,13 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
   }
 
   Future<void> _loadSavedProfile(OnboardingDraft draft) async {
-    final loadToken = _profileLoadToken;
     // Guest "Skip for now" from login must not pull another account's profile.
     if (OnboardingScope.of(context).ignoreStoredWebsiteDrafts ||
         !AuthService.instance.isSignedIn) {
       return;
     }
     final profile = await ProfileService.instance.fetchProfile();
-    if (!mounted || loadToken != _profileLoadToken) return;
+    if (!mounted) return;
     if (OnboardingScope.of(context).ignoreStoredWebsiteDrafts) return;
     final boothNumber = _boothNumber.text;
     final boothName = _boothName.text;
@@ -583,24 +578,70 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
     }
     if (!mounted) return;
     setState(() => _saving = false);
-    AppRouter.open(context, AppRoutes.additionalProfile);
+    unawaited(
+      ProfileService.instance.saveLastRoute(AppRoutes.additionalProfile),
+    );
+    Navigator.of(context).pushNamed(AppRoutes.additionalProfile);
   }
 
-  /// Leave optional profile fields empty without ending the signed-in session.
-  void _skipForNow() {
-    _profileLoadToken++;
-    final onboarding = OnboardingScope.of(context);
-    onboarding.clearForGuestSkip();
-    AuthService.instance.openProfileAfterLogin = false;
-    unawaited(WebsiteBuilderStore.instance.clearLocal());
-    unawaited(PortfolioStore.instance.clear());
-    unawaited(ProfileService.instance.saveLastRoute(AppRoutes.website));
-    unawaited(
-      OnboardingProgressService.instance.saveProgress(
-        currentStep: AppRoutes.website,
-      ),
+  Future<void> _skipForNow() async {
+    if (_saving) return;
+    final draft = OnboardingScope.of(context).draft;
+    _commit();
+    setState(() => _saving = true);
+    if (AuthService.instance.isSignedIn && _hasProfileContent(draft)) {
+      final saved = await ProfileService.instance.saveDraft(draft);
+      if (!mounted) return;
+      if (!saved) {
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Profile could not be saved. Please try again.'),
+          ),
+        );
+        return;
+      }
+    }
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (AuthService.instance.isSignedIn) {
+      unawaited(_saveSkippedProfileProgress());
+    }
+    Navigator.of(context).pushNamed(AppRoutes.additionalProfile);
+  }
+
+  bool _hasProfileContent(OnboardingDraft draft) {
+    return draft.leaderName.trim().isNotEmpty ||
+        draft.party.trim().isNotEmpty ||
+        draft.designation.trim().isNotEmpty ||
+        draft.assemblyConstituency.trim().isNotEmpty ||
+        (draft.country.trim().isNotEmpty && draft.country != 'India') ||
+        draft.stateRegion.trim().isNotEmpty ||
+        draft.constituency.trim().isNotEmpty ||
+        draft.contactNumber.trim().isNotEmpty ||
+        draft.boothNumber.trim().isNotEmpty ||
+        draft.boothName.trim().isNotEmpty ||
+        draft.selectedDomain?.trim().isNotEmpty == true ||
+        draft.websiteTemplate?.trim().isNotEmpty == true ||
+        draft.additionalProfile.isNotEmpty ||
+        draft.socialChannels.isNotEmpty ||
+        draft.photoPendingUpload ||
+        draft.photoRemoved;
+  }
+
+  Future<void> _saveSkippedProfileProgress() async {
+    await ProfileService.instance.saveLastRoute(AppRoutes.additionalProfile);
+    final progress = await OnboardingProgressService.instance.saveProgress(
+      completedStep: AppRoutes.profile,
+      currentStep: AppRoutes.additionalProfile,
     );
-    Navigator.of(context).pushNamed(AppRoutes.website);
+    if (progress == null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Onboarding progress could not be saved.'),
+        ),
+      );
+    }
   }
 
   void _reveal(GlobalKey key) {
@@ -970,7 +1011,7 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
                 ),
                 Expanded(
                   child: SkipButtonOverlay(
-                    onPressed: _skipForNow,
+                    onPressed: _saving ? null : _skipForNow,
                     contentMaxWidth: 1200,
                     child: SingleChildScrollView(
                       keyboardDismissBehavior:
@@ -982,284 +1023,291 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
                         32,
                       ),
                       child: Theme(
-                      data: Theme.of(context).copyWith(
-                        inputDecorationTheme: Theme.of(
-                          context,
-                        ).inputDecorationTheme.copyWith(
-                          filled: true,
-                          fillColor:
-                              palette.isDark
-                                  ? palette.surfaceSecondary
-                                  : const Color(0xFFF7FAFE),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 14,
-                          ),
-                          isDense: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: fieldBorder),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: fieldBorder),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(
-                              color: Color(0xFF2563EB),
+                        data: Theme.of(context).copyWith(
+                          inputDecorationTheme: Theme.of(
+                            context,
+                          ).inputDecorationTheme.copyWith(
+                            filled: true,
+                            fillColor:
+                                palette.isDark
+                                    ? palette.surfaceSecondary
+                                    : const Color(0xFFF7FAFE),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 14,
+                            ),
+                            isDense: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: BorderSide(color: fieldBorder),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: BorderSide(color: fieldBorder),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF2563EB),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 1200),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              SizedBox(
-                                height: wide ? 148 : 124,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(20),
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: const [_LeaderBackdrop()],
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1200),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                SizedBox(
+                                  height: wide ? 148 : 124,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(20),
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: const [_LeaderBackdrop()],
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Padding(
-                                padding: EdgeInsets.fromLTRB(
-                                  wide ? 8 : 2,
-                                  0,
-                                  wide ? 8 : 2,
-                                  16,
+                                Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    wide ? 8 : 2,
+                                    0,
+                                    wide ? 8 : 2,
+                                    16,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const SizedBox(height: 18),
+                                      Text(
+                                        l10n.basicProfile,
+                                        style: TextStyle(
+                                          fontSize: wide ? 30 : 24,
+                                          height: 1.15,
+                                          fontWeight: FontWeight.w800,
+                                          color:
+                                              palette.isDark
+                                                  ? palette.text
+                                                  : const Color(0xFF102A56),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        l10n.profileDescription,
+                                        style: TextStyle(
+                                          color: palette.textMuted,
+                                          fontSize: wide ? 15 : 14,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Container(
+                                        width: 36,
+                                        height: 3,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF10B981),
+                                          borderRadius: BorderRadius.circular(
+                                            3,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const SizedBox(height: 18),
-                                    Text(
-                                      l10n.basicProfile,
-                                      style: TextStyle(
-                                        fontSize: wide ? 30 : 24,
-                                        height: 1.15,
-                                        fontWeight: FontWeight.w800,
-                                        color:
-                                            palette.isDark
-                                                ? palette.text
-                                                : const Color(0xFF102A56),
+                                wide
+                                    ? IntrinsicHeight(
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Expanded(flex: 3, child: photoCard),
+                                          SizedBox(width: gap),
+                                          const Expanded(
+                                            flex: 2,
+                                            child: _QuoteCard(),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      l10n.profileDescription,
-                                      style: TextStyle(
-                                        color: palette.textMuted,
-                                        fontSize: wide ? 15 : 14,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Container(
-                                      width: 36,
-                                      height: 3,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF10B981),
-                                        borderRadius: BorderRadius.circular(3),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              wide
-                                  ? IntrinsicHeight(
-                                    child: Row(
+                                    )
+                                    : Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
                                       children: [
-                                        Expanded(flex: 3, child: photoCard),
-                                        SizedBox(width: gap),
-                                        const Expanded(
-                                          flex: 2,
-                                          child: _QuoteCard(),
-                                        ),
+                                        photoCard,
+                                        SizedBox(height: gap),
+                                        const _QuoteCard(),
                                       ],
                                     ),
-                                  )
-                                  : Column(
+                                SizedBox(height: gap),
+                                _SectionCard(
+                                  icon: Icons.badge_outlined,
+                                  title: l10n.line('personalInformation'),
+                                  subtitle: l10n.line(
+                                    'personalInformationBody',
+                                  ),
+                                  child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
-                                      photoCard,
+                                      pair(nameField, emailField),
                                       SizedBox(height: gap),
-                                      const _QuoteCard(),
+                                      pair(partyField, designationField),
                                     ],
                                   ),
-                              SizedBox(height: gap),
-                              _SectionCard(
-                                icon: Icons.badge_outlined,
-                                title: l10n.line('personalInformation'),
-                                subtitle: l10n.line('personalInformationBody'),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    pair(nameField, emailField),
-                                    SizedBox(height: gap),
-                                    pair(partyField, designationField),
-                                  ],
                                 ),
-                              ),
-                              SizedBox(height: gap),
-                              _SectionCard(
-                                icon: Icons.location_on_outlined,
-                                title: l10n.locationSection,
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    desktop
-                                        ? Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Expanded(child: countryField),
-                                            const SizedBox(width: 12),
-                                            Expanded(child: stateField),
-                                            const SizedBox(width: 12),
-                                            Expanded(child: districtField),
-                                          ],
-                                        )
-                                        : Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: [
-                                            countryField,
-                                            const SizedBox(height: 12),
-                                            stateField,
-                                            const SizedBox(height: 12),
-                                            districtField,
+                                SizedBox(height: gap),
+                                _SectionCard(
+                                  icon: Icons.location_on_outlined,
+                                  title: l10n.locationSection,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      desktop
+                                          ? Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(child: countryField),
+                                              const SizedBox(width: 12),
+                                              Expanded(child: stateField),
+                                              const SizedBox(width: 12),
+                                              Expanded(child: districtField),
+                                            ],
+                                          )
+                                          : Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            children: [
+                                              countryField,
+                                              const SizedBox(height: 12),
+                                              stateField,
+                                              const SizedBox(height: 12),
+                                              districtField,
+                                            ],
+                                          ),
+                                      const SizedBox(height: 14),
+                                      KeyedSubtree(
+                                        key: _assemblyAnchor,
+                                        child: _assemblyField(l10n, draft),
+                                      ),
+                                      const SizedBox(height: 14),
+                                      pair(
+                                        KeyedSubtree(
+                                          key: _boothNumberAnchor,
+                                          child: _boothNumberField(l10n, draft),
+                                        ),
+                                        KeyedSubtree(
+                                          key: _boothNameAnchor,
+                                          child: _boothNameField(l10n, draft),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(height: gap),
+                                _SectionCard(
+                                  icon: Icons.phone_outlined,
+                                  title: l10n.contactSection,
+                                  child: KeyedSubtree(
+                                    key: _contactAnchor,
+                                    child: AppTextField(
+                                      key: const ValueKey('profileContact'),
+                                      label: '${l10n.publicContact} *',
+                                      hint: 'Enter 10-digit mobile number',
+                                      prefixIcon: _buildPhonePrefix(context),
+                                      controller: _contactNumber,
+                                      keyboardType: TextInputType.phone,
+                                      textInputAction: TextInputAction.done,
+                                      autofillHints: const [
+                                        AutofillHints.telephoneNumber,
+                                      ],
+                                      inputFormatters: const [_phoneInput],
+                                      errorText: _contactError,
+                                      onChanged: (value) {
+                                        draft.contactNumber = value;
+                                        if (_contactError == null) return;
+                                        final text = value.trim();
+                                        final next =
+                                            text.isEmpty
+                                                ? _fillFirst
+                                                : (isValidContactNumber(text)
+                                                    ? null
+                                                    : l10n.invalidContact);
+                                        if (next != _contactError) {
+                                          setState(() => _contactError = next);
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 22),
+                                const LegalConsentLine(),
+                                const SizedBox(height: 12),
+                                Center(
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxWidth: wide ? 320 : double.infinity,
+                                    ),
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: const LinearGradient(
+                                          colors: [
+                                            Color(0xFF2563EB),
+                                            Color(0xFF10B981),
                                           ],
                                         ),
-                                    const SizedBox(height: 14),
-                                    KeyedSubtree(
-                                      key: _assemblyAnchor,
-                                      child: _assemblyField(l10n, draft),
-                                    ),
-                                    const SizedBox(height: 14),
-                                    pair(
-                                      KeyedSubtree(
-                                        key: _boothNumberAnchor,
-                                        child: _boothNumberField(l10n, draft),
-                                      ),
-                                      KeyedSubtree(
-                                        key: _boothNameAnchor,
-                                        child: _boothNameField(l10n, draft),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(height: gap),
-                              _SectionCard(
-                                icon: Icons.phone_outlined,
-                                title: l10n.contactSection,
-                                child: KeyedSubtree(
-                                  key: _contactAnchor,
-                                  child: AppTextField(
-                                    key: const ValueKey('profileContact'),
-                                    label: '${l10n.publicContact} *',
-                                    hint: 'Enter 10-digit mobile number',
-                                    prefixIcon: _buildPhonePrefix(context),
-                                    controller: _contactNumber,
-                                    keyboardType: TextInputType.phone,
-                                    textInputAction: TextInputAction.done,
-                                    autofillHints: const [
-                                      AutofillHints.telephoneNumber,
-                                    ],
-                                    inputFormatters: const [_phoneInput],
-                                    errorText: _contactError,
-                                    onChanged: (value) {
-                                      draft.contactNumber = value;
-                                      if (_contactError == null) return;
-                                      final text = value.trim();
-                                      final next =
-                                          text.isEmpty
-                                              ? _fillFirst
-                                              : (isValidContactNumber(text)
-                                                  ? null
-                                                  : l10n.invalidContact);
-                                      if (next != _contactError) {
-                                        setState(() => _contactError = next);
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 22),
-                              const LegalConsentLine(),
-                              const SizedBox(height: 12),
-                              Center(
-                                child: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth: wide ? 320 : double.infinity,
-                                  ),
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      gradient: const LinearGradient(
-                                        colors: [
-                                          Color(0xFF2563EB),
-                                          Color(0xFF10B981),
+                                        borderRadius: BorderRadius.circular(14),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Color(0x262563EB),
+                                            blurRadius: 14,
+                                            offset: Offset(0, 6),
+                                          ),
                                         ],
                                       ),
-                                      borderRadius: BorderRadius.circular(14),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x262563EB),
-                                          blurRadius: 14,
-                                          offset: Offset(0, 6),
-                                        ),
-                                      ],
-                                    ),
-                                    child: FilledButton(
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: Colors.transparent,
-                                        disabledBackgroundColor:
-                                            Colors.transparent,
-                                        shadowColor: Colors.transparent,
-                                        foregroundColor: Colors.white,
-                                        minimumSize: const Size.fromHeight(52),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            14,
+                                      child: FilledButton(
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: Colors.transparent,
+                                          disabledBackgroundColor:
+                                              Colors.transparent,
+                                          shadowColor: Colors.transparent,
+                                          foregroundColor: Colors.white,
+                                          minimumSize: const Size.fromHeight(
+                                            52,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
+                                          ),
+                                          textStyle: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w700,
                                           ),
                                         ),
-                                        textStyle: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                                        onPressed:
+                                            _saving ? null : _saveAndContinue,
+                                        child:
+                                            _saving
+                                                ? const SizedBox(
+                                                  width: 22,
+                                                  height: 22,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                        strokeWidth: 2.4,
+                                                        color: Colors.white,
+                                                      ),
+                                                )
+                                                : Text(l10n.saveAndContinue),
                                       ),
-                                      onPressed:
-                                          _saving ? null : _saveAndContinue,
-                                      child:
-                                          _saving
-                                              ? const SizedBox(
-                                                    width: 22,
-                                                    height: 22,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                          strokeWidth: 2.4,
-                                                          color: Colors.white,
-                                                        ),
-                                                  )
-                                              : Text(l10n.saveAndContinue),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

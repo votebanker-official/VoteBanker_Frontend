@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter/scheduler.dart';
 
 import '../core/services/auth_browser.dart';
 import '../core/services/auth_service.dart';
@@ -221,6 +220,8 @@ class _AppRouteObserver extends NavigatorObserver {
   final ValueNotifier<String?> activeRouteName;
   final ValueNotifier<bool> activeRouteShowsMobileNavigation;
   bool _disposed = false;
+  String? _currentRouteName;
+  int _updateGeneration = 0;
 
   void dispose() {
     _disposed = true;
@@ -237,18 +238,13 @@ class _AppRouteObserver extends NavigatorObserver {
         AppRoutes.showsMobileNavigation(normalized) &&
         (normalized != AppRoutes.website ||
             args == AppRoutes.mobileNavigationArgument);
-    void updateRouteState() {
-      if (_disposed) return;
+    _currentRouteName = normalized;
+    final generation = ++_updateGeneration;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_disposed || generation != _updateGeneration) return;
       activeRouteName.value = normalized;
       activeRouteShowsMobileNavigation.value = showsMobileNavigation;
-    }
-
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => updateRouteState());
-    } else {
-      updateRouteState();
-    }
+    });
   }
 
   @override
@@ -274,7 +270,7 @@ class _AppRouteObserver extends NavigatorObserver {
     super.didRemove(route, previousRoute);
     final name = route.settings.name;
     if (name != null &&
-        activeRouteName.value == AppRouter.normalizeRouteName(name)) {
+        _currentRouteName == AppRouter.normalizeRouteName(name)) {
       _update(previousRoute);
     }
   }

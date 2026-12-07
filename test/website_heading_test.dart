@@ -9,6 +9,7 @@ import 'package:votebanker/app/theme/app_theme.dart';
 import 'package:votebanker/core/services/auth_service.dart';
 import 'package:votebanker/core/services/theme_controller.dart';
 import 'package:votebanker/core/widgets/circular_skip_button.dart';
+import 'package:votebanker/features/onboarding/screens/domain_search_screen.dart';
 import 'package:votebanker/features/onboarding/state/onboarding_controller.dart';
 
 void main() {
@@ -137,6 +138,7 @@ void main() {
   ) async {
     final controller = OnboardingController();
     addTearDown(controller.dispose);
+    final skipSizes = <Size>[];
 
     for (final size in const [Size(390, 844), Size(1280, 900)]) {
       await _pumpWebsite(
@@ -149,14 +151,16 @@ void main() {
       final skip = find.byType(CircularSkipButton);
       expect(skip, findsOneWidget);
       final rect = tester.getRect(skip);
-      expect(rect.size, const Size(76, 44));
+      expect(rect.height, CircularSkipButton.buttonHeight);
       expect(rect.right, size.width);
+      skipSizes.add(rect.size);
       expect(tester.takeException(), isNull);
     }
+    expect(skipSizes[0], skipSizes[1]);
 
     await tester.tap(find.byType(CircularSkipButton));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('speech-preview-back')), findsOneWidget);
+    expect(find.byType(DomainSearchScreen), findsOneWidget);
   });
 }
 

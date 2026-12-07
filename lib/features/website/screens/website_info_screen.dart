@@ -80,7 +80,7 @@ class _WebsiteInfoScreenState extends State<WebsiteInfoScreen> {
     final website = OnboardingScope.of(context).website;
 
     return OnboardingFrame(
-      skipAction: () => AppRouter.open(context, AppRoutes.speechPreview),
+      skipAction: () => AppRouter.open(context, AppRoutes.websiteQuestions),
       child: AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

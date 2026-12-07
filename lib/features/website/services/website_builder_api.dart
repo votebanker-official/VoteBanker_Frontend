@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../core/config/app_config.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/profile_service.dart';
 import '../models/website_builder_draft.dart';
 
 class WebsiteBuilderApiException implements Exception {
@@ -19,15 +20,17 @@ class WebsiteBuilderApiException implements Exception {
 
 /// Talks to VoteBanker backend website draft endpoints.
 class WebsiteBuilderApi {
-  WebsiteBuilderApi._();
+  WebsiteBuilderApi({http.Client? client}) : _client = client ?? http.Client();
 
-  static final WebsiteBuilderApi instance = WebsiteBuilderApi._();
+  static final WebsiteBuilderApi instance = WebsiteBuilderApi();
+
+  final http.Client _client;
 
   Future<WebsiteBuilderDraft?> fetchMine() async {
     final session = AuthService.instance.session;
     if (session == null) return null;
     try {
-      final response = await http
+      final response = await _client
           .get(
             Uri.parse('${AppConfig.apiBaseUrl}/api/websites/me'),
             headers: {'Authorization': 'Bearer ${session.accessToken}'},
@@ -47,14 +50,26 @@ class WebsiteBuilderApi {
     }
   }
 
-  /// Saves draft text/settings without large image payloads.
+  /// Uploads selected cover/profile images, then saves draft fields and URLs.
   Future<WebsiteBuilderDraft?> saveDraft(WebsiteBuilderDraft draft) async {
     final session = AuthService.instance.session;
     if (session == null) return null;
 
-    final payload = draft.toJson(includeBase64: false);
     try {
-      final response = await http
+      if (!await _persistMedia(
+            draft.profilePhoto,
+            'profile-photo',
+            session.accessToken,
+          ) ||
+          !await _persistMedia(
+            draft.coverPhoto,
+            'cover-photo',
+            session.accessToken,
+          )) {
+        return null;
+      }
+      final payload = draft.toJson(includeBase64: false);
+      final response = await _client
           .put(
             Uri.parse('${AppConfig.apiBaseUrl}/api/websites/me'),
             headers: {
@@ -75,7 +90,7 @@ class WebsiteBuilderApi {
         Map<String, dynamic>.from(website),
       );
       // Keep local image bytes that were not uploaded yet.
-      _mergeLocalMedia(saved, draft);
+      mergeLocalMedia(saved, draft);
       return saved;
     } on TimeoutException {
       return null;
@@ -98,7 +113,7 @@ class WebsiteBuilderApi {
       return (draft: null, error: 'validation_failed');
     }
     try {
-      final response = await http
+      final response = await _client
           .post(
             Uri.parse('${AppConfig.apiBaseUrl}/api/websites/me/publish'),
             headers: {
@@ -124,7 +139,7 @@ class WebsiteBuilderApi {
       final saved = WebsiteBuilderDraft.fromJson(
         Map<String, dynamic>.from(website),
       );
-      _mergeLocalMedia(saved, draft);
+      mergeLocalMedia(saved, draft);
       return (draft: saved, error: null);
     } on TimeoutException {
       return (draft: null, error: 'timeout');
@@ -133,10 +148,48 @@ class WebsiteBuilderApi {
     }
   }
 
-  void _mergeLocalMedia(
-    WebsiteBuilderDraft target,
-    WebsiteBuilderDraft source,
-  ) {
+  Future<bool> _persistMedia(MediaRef media, String slot, String token) async {
+    if (media.url.trim().isNotEmpty ||
+        media.base64 == null ||
+        media.base64!.isEmpty) {
+      return true;
+    }
+    final bytes = media.bytes;
+    if (bytes == null || bytes.length > ProfileService.maxPhotoBytes) {
+      return false;
+    }
+    final contentType = ProfileService.photoContentType(bytes);
+    if (contentType == null) return false;
+    try {
+      final response = await _client
+          .post(
+            Uri.parse('${AppConfig.apiBaseUrl}/api/websites/me/media/$slot'),
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Content-Type': contentType,
+            },
+            body: bytes,
+          )
+          .timeout(const Duration(seconds: 20));
+      if (response.statusCode < 200 || response.statusCode >= 300) return false;
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) return false;
+      final mediaResponse = decoded['media'];
+      if (mediaResponse is! Map) return false;
+      final url = mediaResponse['url'];
+      if (url is! String || url.trim().isEmpty) return false;
+      final path = mediaResponse['path'];
+      media
+        ..url = url.trim()
+        ..path = path is String ? path : ''
+        ..base64 = null;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void mergeLocalMedia(WebsiteBuilderDraft target, WebsiteBuilderDraft source) {
     if (!target.profilePhoto.hasImage && source.profilePhoto.hasImage) {
       target.profilePhoto = source.profilePhoto;
     }
