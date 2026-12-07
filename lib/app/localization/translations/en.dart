@@ -209,11 +209,24 @@ const enTranslations = <String, String>{
   'smiMediaReady': 'Selected file ready for preview',
   'smiFileTooLarge': 'That file is larger than the allowed size.',
   'smiFileType': 'That file type is not supported.',
+  'smiUploadFailed': 'Media upload failed. Please check file size/format and try again.',
   'smiMediaStorage':
       'Media storage is not configured, so the file stays on this device for preview only.',
   'smiDraftSaved': 'Draft saved.',
   'smiScheduled': 'Post scheduled.',
   'smiPublished': 'Post sent to the connected account.',
+  'smiInstagramNeedsImage': 'Instagram requires an image. Please add an image to post to Instagram.',
+  'smiNoPageFoundTitle': 'No Facebook Page Found',
+  'smiNoPageFoundBody':
+      'Meta requires a Facebook Page to publish posts. If you just created a Page, click "Reconnect & Select Page" and check the box next to your Page in the Meta popup.',
+  'smiCreatePage': 'Create a Facebook Page',
+  'smiReconnectSelectPage': 'Reconnect & Select Page',
+  'smiConnectedButNoAccount':
+      'Connected with Meta, but no saved account was returned from the server. Check userId or database logs.',
+  'smiAccountConnected': 'Account connected',
+  'smiDisconnect': 'Disconnect',
+  'smiDisconnected': 'Account disconnected',
+  'smiDisconnectFailed': 'Failed to disconnect account',
   'smiCaptionReady': 'Caption added. Review it before posting.',
   'smiNotConfigured':
       'This action is not available yet. The server has no publishing integration configured.',

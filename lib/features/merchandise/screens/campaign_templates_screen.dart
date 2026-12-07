@@ -1217,7 +1217,7 @@ final campaignTemplateProducts = <MerchandiseProduct>[
   MerchandiseProduct(
     slug: 'scarf',
     name: 'Scarf',
-    description: 'Wrap the Spirit',
+    description: 'Wrap your Spirit',
     sizes: ['One size'],
     colors: ['White', 'Black', 'Navy', 'Saffron', 'Green', 'Red'],
     priceSlabs: configuredMerchandiseSlabs('scarf'),
@@ -1473,7 +1473,7 @@ class CampaignTemplateCard extends StatelessWidget {
 String _taglineFor(MerchandiseProduct product) {
   const lines = {
     't-shirt': 'Wear Your Support',
-    'scarf': 'Wrap the Spirit',
+    'scarf': 'Wrap your Spirit',
     'flag': 'Wave Your Support',
     'badge': 'Show Your Pride',
     'cap': 'Wear It Proudly',

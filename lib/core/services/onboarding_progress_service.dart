@@ -90,7 +90,11 @@ class OnboardingProgressService {
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile/progress'),
             headers: {'Authorization': 'Bearer ${session.accessToken}'},
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 401 &&
+          AuthService.instance.session?.accessToken == session.accessToken) {
+        await AuthService.instance.clearSession();
+      }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         return OnboardingProgress.initial();
       }
@@ -132,7 +136,11 @@ class OnboardingProgressService {
             },
             body: jsonEncode(body),
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode == 401 &&
+          AuthService.instance.session?.accessToken == session.accessToken) {
+        await AuthService.instance.clearSession();
+      }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         return null;
       }
