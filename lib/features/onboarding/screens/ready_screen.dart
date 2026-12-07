@@ -5,7 +5,6 @@ import '../../../app/routing/app_router.dart';
 import '../../../core/services/onboarding_progress_service.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/circular_skip_button.dart';
 import '../../../core/widgets/onboarding_header.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/secondary_button.dart';
@@ -24,6 +23,7 @@ class ReadyScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return OnboardingFrame(
+      skipAction: () => _dashboard(context),
       child: AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -36,11 +36,7 @@ class ReadyScreen extends StatelessWidget {
                   tooltip: l10n.back,
                   onPressed:
                       () =>
-                          AppRouter.open(
-                            context,
-                            AppRoutes.campaignTemplates,
-                            arguments: false,
-                          ),
+                          AppRouter.back(context, AppRoutes.campaignTemplates),
                   style: IconButton.styleFrom(
                     foregroundColor: context.palette.text,
                     fixedSize: const Size(48, 48),
@@ -50,7 +46,6 @@ class ReadyScreen extends StatelessWidget {
                   icon: const Icon(Icons.arrow_back),
                 ),
                 const Spacer(),
-                CircularSkipButton(onPressed: () => _dashboard(context)),
               ],
             ),
             const SizedBox(height: 8),

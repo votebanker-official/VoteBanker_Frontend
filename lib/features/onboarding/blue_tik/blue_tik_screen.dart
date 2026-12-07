@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../app/localization/app_localizations.dart';
-import '../../../core/widgets/circular_skip_button.dart';
 import '../../../app/routing/app_router.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/widgets/circular_skip_button.dart';
+import '../../../core/widgets/language_selector.dart';
+import '../../../core/widgets/theme_toggle.dart';
 import '../../merchandise/merchandise_intent.dart';
 import '../state/onboarding_controller.dart';
 import 'blue_tik_art.dart';
@@ -88,29 +90,121 @@ class _BlueTikScreenState extends State<BlueTikScreen> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final wide = constraints.maxWidth >= 860;
-              return SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  wide ? 28 : 12,
-                  8,
-                  wide ? 28 : 12,
-                  24,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1040),
-                    child: _Sheet(
-                      wide: wide,
-                      disclaimer: l10n.line('blueTikDisclaimer'),
-                      onBack: () => AppNav.back(context, AppRoutes.social),
-                      onSkip: () => AppNav.open(context, AppRoutes.voterLists),
-                      onBook: open,
+              final onSkip = () => AppNav.open(context, AppRoutes.voterLists);
+              return Column(
+                children: [
+                  _BlueTikHeader(wide: wide, onSkip: onSkip),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        wide ? 28 : 12,
+                        8,
+                        wide ? 28 : 12,
+                        24,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1040),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _Sheet(
+                                wide: wide,
+                                disclaimer: l10n.line('blueTikDisclaimer'),
+                                onBack: () =>
+                                    AppNav.back(context, AppRoutes.social),
+                                onBook: open,
+                              ),
+                              // Mobile only: place the Skip button on the
+                              // right side, just below the Book Now content.
+                              // Web keeps the button in the top bar unchanged.
+                              if (!wide) ...[
+                                const SizedBox(height: 16),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: CircularSkipButton(
+                                    key: const Key('blue-tik-skip'),
+                                    onPressed: onSkip,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               );
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _BlueTikHeader extends StatelessWidget {
+  const _BlueTikHeader({required this.wide, required this.onSkip});
+
+  final bool wide;
+  final VoidCallback onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final gap = wide ? 8.0 : 6.0;
+    // Web keeps the Skip button in the top bar. On mobile the button is
+    // rendered below the Book Now content instead, so it is omitted here.
+    final controls = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const ThemeToggle(),
+        SizedBox(width: gap),
+        wide
+            ? const LanguageSelector(horizontalPadding: 8)
+            : const LanguageSelector(),
+        if (wide) ...[
+          SizedBox(width: gap),
+          CircularSkipButton(
+            key: const Key('blue-tik-skip'),
+            onPressed: onSkip,
+          ),
+        ],
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 12, 0),
+      child: Row(
+        children: [
+          if (wide)
+            Expanded(
+              child: Text(
+                '${l10n.line('blueTikLead')} ${l10n.line('blueTikAccent')}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF0F172A),
+                ),
+              ),
+            )
+          else ...[
+            const SizedBox(width: 4),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: controls,
+                ),
+              ),
+            ),
+          ],
+          if (wide) controls,
+        ],
       ),
     );
   }
@@ -121,14 +215,12 @@ class _Sheet extends StatelessWidget {
     required this.wide,
     required this.disclaimer,
     required this.onBack,
-    required this.onSkip,
     required this.onBook,
   });
 
   final bool wide;
   final String disclaimer;
   final VoidCallback onBack;
-  final VoidCallback onSkip;
   final ValueChanged<BlueTikOffer> onBook;
 
   @override
@@ -156,18 +248,15 @@ class _Sheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Back button on the left, heading on its right, same row.
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 BlueTikBackButton(onPressed: onBack),
-                const Spacer(),
-                CircularSkipButton(
-                  key: const Key('blue-tik-skip'),
-                  onPressed: onSkip,
-                ),
+                SizedBox(width: wide ? 14 : 10),
+                Expanded(child: _Heading(wide: wide)),
               ],
             ),
-            const SizedBox(height: 6),
-            _Heading(wide: wide),
             const SizedBox(height: 22),
             _IndividualCards(wide: wide, onBook: onBook),
             const SizedBox(height: 16),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../core/widgets/app_background.dart';
+import '../../../core/widgets/circular_skip_button.dart';
 import '../../../core/widgets/language_selector.dart';
 import '../../../core/widgets/theme_toggle.dart';
 
@@ -12,6 +13,7 @@ class OnboardingFrame extends StatelessWidget {
     this.centerChild = false,
     this.maxContentWidth = AppBreakpoints.onboardingMaxWidth,
     this.contentHorizontalPadding,
+    this.skipAction,
     super.key,
   });
 
@@ -26,6 +28,9 @@ class OnboardingFrame extends StatelessWidget {
 
   /// Centers [child] in the viewport. Other screens stay top-aligned.
   final bool centerChild;
+
+  /// Optional skip action to show a Skip button in the top header.
+  final VoidCallback? skipAction;
 
   @override
   Widget build(BuildContext context) {
@@ -46,12 +51,16 @@ class OnboardingFrame extends StatelessWidget {
                   contentHorizontalPadding ?? (wide ? 28.0 : 16.0);
               final header = Padding(
                 padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, 0),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    ThemeToggle(),
-                    SizedBox(width: 8),
-                    LanguageSelector(),
+                    const ThemeToggle(),
+                    const SizedBox(width: 8),
+                    const LanguageSelector(),
+                    if (skipAction != null) ...[
+                      const SizedBox(width: 8),
+                      CircularSkipButton(onPressed: skipAction),
+                    ],
                   ],
                 ),
               );
@@ -67,23 +76,16 @@ class OnboardingFrame extends StatelessWidget {
                           constraints: BoxConstraints(
                             maxWidth: maxContentWidth,
                           ),
-                          child: TweenAnimationBuilder<double>(
-                            tween: Tween(begin: 0, end: 1),
-                            duration: const Duration(milliseconds: 280),
-                            builder: (context, value, child) {
-                              return Opacity(opacity: value, child: child);
-                            },
-                            child: SingleChildScrollView(
-                              keyboardDismissBehavior:
-                                  ScrollViewKeyboardDismissBehavior.onDrag,
-                              padding: EdgeInsets.fromLTRB(
-                                horizontal,
-                                16,
-                                horizontal,
-                                28,
-                              ),
-                              child: child,
+                          child: SingleChildScrollView(
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            padding: EdgeInsets.fromLTRB(
+                              horizontal,
+                              16,
+                              horizontal,
+                              28,
                             ),
+                            child: child,
                           ),
                         ),
                       ),
@@ -108,31 +110,21 @@ class OnboardingFrame extends StatelessWidget {
                                   headerClearance -
                                   headerClearance)
                               .clamp(0.0, double.infinity);
-                          return TweenAnimationBuilder<double>(
-                            tween: Tween(begin: 0, end: 1),
-                            duration: const Duration(milliseconds: 280),
-                            builder: (context, value, child) {
-                              return Opacity(opacity: value, child: child);
-                            },
-                            child: SingleChildScrollView(
-                              keyboardDismissBehavior:
-                                  ScrollViewKeyboardDismissBehavior.onDrag,
-                              padding: EdgeInsets.fromLTRB(
-                                horizontal,
-                                headerClearance,
-                                horizontal,
-                                headerClearance,
-                              ),
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  minHeight: minHeight,
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [child],
-                                ),
+                          return SingleChildScrollView(
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            padding: EdgeInsets.fromLTRB(
+                              horizontal,
+                              headerClearance,
+                              horizontal,
+                              headerClearance,
+                            ),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: minHeight),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [child],
                               ),
                             ),
                           );

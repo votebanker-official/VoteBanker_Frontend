@@ -235,13 +235,13 @@ class _TopBar extends StatelessWidget {
     final controls = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CircularSkipButton(onPressed: onSkip),
+        const ThemeToggle(),
         SizedBox(width: gap),
         wide
             ? const LanguageSelector(horizontalPadding: 8)
             : const LanguageSelector(),
         SizedBox(width: gap),
-        const ThemeToggle(),
+        CircularSkipButton(onPressed: onSkip),
       ],
     );
     return Padding(

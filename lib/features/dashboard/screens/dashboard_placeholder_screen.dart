@@ -682,7 +682,7 @@ class _WelcomeBackButton extends StatelessWidget {
     return IconButton(
       key: const Key('dashboard-welcome-back'),
       tooltip: l10n.back,
-      onPressed: () => AppRouter.back(context, AppRoutes.ready),
+      onPressed: () => AppRouter.backFromDashboard(context),
       style: IconButton.styleFrom(
         backgroundColor: colors.accentSoft,
         foregroundColor: colors.accent,
@@ -1271,7 +1271,7 @@ class _MobileDashboardState extends State<_MobileDashboard> {
                         ?.openDrawer(),
                     onProfile: () =>
                         _open(context, AppRoutes.myPortfolio),
-                    onBack: () => AppRouter.back(context, AppRoutes.dashboard),
+                    onBack: () => AppRouter.backFromDashboard(context),
                   ),
                   Expanded(
                     child: ListView(
@@ -1508,6 +1508,7 @@ class _MobileHeader extends StatelessWidget {
           Row(
             children: [
               InkWell(
+                key: const Key('dashboard-mobile-back'),
                 onTap: onBack,
                 borderRadius: BorderRadius.circular(14),
                 child: Container(

@@ -6,9 +6,12 @@ import 'package:votebanker/app/routing/app_router.dart';
 import 'package:votebanker/core/services/auth_service.dart';
 import 'package:votebanker/core/services/theme_controller.dart';
 import 'package:votebanker/features/dashboard/screens/dashboard_placeholder_screen.dart';
+import 'package:votebanker/features/merchandise/screens/campaign_templates_screen.dart';
 import 'package:votebanker/features/onboarding/screens/login_screen.dart';
+import 'package:votebanker/features/onboarding/screens/ready_screen.dart';
 import 'package:votebanker/features/onboarding/screens/social_setup_screen.dart';
 import 'package:votebanker/features/onboarding/state/onboarding_controller.dart';
+import 'package:votebanker/features/onboarding/voter_lists/voter_lists_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -113,6 +116,122 @@ void main() {
     expect(find.byKey(const Key('voter-lists-title')), findsOneWidget);
   });
 
+  testWidgets(
+    'campaign merchandise back preserves onboarding data across layouts',
+    (tester) async {
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final onboarding = OnboardingController();
+      addTearDown(onboarding.dispose);
+      onboarding.draft.fullName = 'Saved leader';
+
+      for (final size in const [
+        Size(390, 844),
+        Size(820, 1180),
+        Size(1440, 1000),
+      ]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        await tester.pumpWidget(
+          _home(const VoterListsScreen(), onboardingController: onboarding),
+        );
+        await tester.pumpAndSettle();
+
+        Navigator.of(
+          tester.element(find.byKey(const Key('voter-lists-back'))),
+        ).push(
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: AppRoutes.campaignTemplates),
+            builder: (_) => const CampaignTemplatesScreen(),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+        expect(
+          find.byKey(const Key('campaign-templates-back')),
+          findsOneWidget,
+        );
+        expect(find.text('Create Your Campaign Merchandise'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('campaign-templates-back')));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byKey(const Key('voter-lists-title')), findsOneWidget);
+        expect(onboarding.draft.fullName, 'Saved leader');
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  testWidgets('campaign merchandise back falls back safely from the root', (
+    tester,
+  ) async {
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    for (final size in const [
+      Size(390, 844),
+      Size(820, 1180),
+      Size(1440, 1000),
+    ]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(_home(const CampaignTemplatesScreen()));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(find.byKey(const Key('campaign-templates-back')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('voter-lists-title')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets(
+    'ready back returns to the existing campaign page across layouts',
+    (tester) async {
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final onboarding = OnboardingController();
+      addTearDown(onboarding.dispose);
+
+      for (final size in const [
+        Size(390, 844),
+        Size(820, 1180),
+        Size(1440, 1000),
+      ]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        await tester.pumpWidget(
+          _home(
+            const CampaignTemplatesScreen(),
+            onboardingController: onboarding,
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+
+        Navigator.of(
+          tester.element(find.byKey(const Key('campaign-templates-back'))),
+        ).push(MaterialPageRoute<void>(builder: (_) => const ReadyScreen()));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byKey(const Key('ready-back')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('ready-back')));
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(
+          find.byKey(const Key('campaign-templates-back')),
+          findsOneWidget,
+        );
+        expect(find.text('1 of 12'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
   testWidgets('social setup back returns without changing actions', (
     tester,
   ) async {
@@ -181,11 +300,11 @@ Widget _app(Widget home) {
   );
 }
 
-Widget _routed(String route) {
+Widget _routed(String route, {OnboardingController? onboardingController}) {
   return ThemeScope(
     controller: ThemeController(),
     child: OnboardingScope(
-      controller: OnboardingController(),
+      controller: onboardingController ?? OnboardingController(),
       child: MaterialApp(
         locale: const Locale('en'),
         localizationsDelegates: const [
@@ -200,6 +319,31 @@ Widget _routed(String route) {
         onGenerateInitialRoutes: (String initialRoute) {
           return [AppRouter.onGenerateRoute(RouteSettings(name: initialRoute))];
         },
+      ),
+    ),
+  );
+}
+
+Widget _home(Widget home, {OnboardingController? onboardingController}) {
+  return ThemeScope(
+    controller: ThemeController(),
+    child: OnboardingScope(
+      controller: onboardingController ?? OnboardingController(),
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        routes: {
+          AppRoutes.voterLists: (_) => const VoterListsScreen(),
+          AppRoutes.campaignTemplates: (_) => const CampaignTemplatesScreen(),
+          AppRoutes.ready: (_) => const ReadyScreen(),
+        },
+        home: home,
       ),
     ),
   );

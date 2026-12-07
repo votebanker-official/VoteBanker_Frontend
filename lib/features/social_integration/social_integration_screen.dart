@@ -354,20 +354,21 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
                   builder: (context, constraints) {
                     final wide = constraints.maxWidth >= 980;
                     final composer = _composer(l10n, colors);
-                      final preview = _Preview(
-                        colors: colors,
-                        l10n: l10n,
-                        platform: _selectedPlatforms.first,
-                        caption: _caption.text,
-                        hashtags: _hashtags,
-                        mediaName: _media?.name,
-                        mediaKind: _media?.kind,
-                        mediaBytes: _mediaPreviewBytes,
-                        name: _getPreviewName(_selectedPlatforms.first),
-                        photo: _getPreviewPhoto(_selectedPlatforms.first),
-                        onPlatform: (value) => setState(() {
-                          _selectedPlatforms = {value};
-                        }),
+                    final preview = _Preview(
+                      colors: colors,
+                      l10n: l10n,
+                      platform: _selectedPlatforms.first,
+                      caption: _caption.text,
+                      hashtags: _hashtags,
+                      mediaName: _media?.name,
+                      mediaKind: _media?.kind,
+                      mediaBytes: _mediaPreviewBytes,
+                      name: _getPreviewName(_selectedPlatforms.first),
+                      photo: _getPreviewPhoto(_selectedPlatforms.first),
+                      onPlatform:
+                          (value) => setState(() {
+                            _selectedPlatforms = {value};
+                          }),
                     );
                     if (!wide) {
                       return Column(
@@ -697,16 +698,16 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
               'Content-Type': 'application/json',
               if (token.isNotEmpty) 'Authorization': 'Bearer $token',
             },
-        body: jsonEncode({
-          'userId': userId,
-          'platforms': platforms,
-          'platform': platforms.isNotEmpty ? platforms.first : 'facebook',
-          'caption': _caption.text.trim(),
-          'hashtags': _hashtags,
-          'mediaUrl': mediaUrl,
-          'mediaType': mediaType,
-          'whatsappRecipients': _whatsappRecipients.text.trim(),
-        }),
+            body: jsonEncode({
+              'userId': userId,
+              'platforms': platforms,
+              'platform': platforms.isNotEmpty ? platforms.first : 'facebook',
+              'caption': _caption.text.trim(),
+              'hashtags': _hashtags,
+              'mediaUrl': mediaUrl,
+              'mediaType': mediaType,
+              'whatsappRecipients': _whatsappRecipients.text.trim(),
+            }),
           )
           .timeout(const Duration(seconds: 30));
 
@@ -722,7 +723,11 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
               messages.add('$platform: Published');
             }
           });
-          _notice(messages.isNotEmpty ? messages.join(' | ') : l10n.line('smiPublished'));
+          _notice(
+            messages.isNotEmpty
+                ? messages.join(' | ')
+                : l10n.line('smiPublished'),
+          );
           _caption.clear();
           _hashtags.clear();
           setState(() {
@@ -949,7 +954,9 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
                 Row(
                   children: [
                     Icon(
-                      platform == 'facebook' ? Icons.facebook : Icons.camera_alt,
+                      platform == 'facebook'
+                          ? Icons.facebook
+                          : Icons.camera_alt,
                       color: colors.accent,
                       size: 28,
                     ),
@@ -960,7 +967,10 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
                         children: [
                           Text(
                             platform[0].toUpperCase() + platform.substring(1),
-                            style: Theme.of(bottomSheetContext).textTheme.titleLarge,
+                            style:
+                                Theme.of(
+                                  bottomSheetContext,
+                                ).textTheme.titleLarge,
                           ),
                           Text(
                             platform == 'instagram'
@@ -1014,7 +1024,10 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
     }
   }
 
-  Future<void> _showPagePicker(BuildContext screenContext, AppLocalizations l10n) async {
+  Future<void> _showPagePicker(
+    BuildContext screenContext,
+    AppLocalizations l10n,
+  ) async {
     if (AuthService.instance.session == null) {
       _notice(l10n.line('smiSignIn'));
       return;
@@ -1025,13 +1038,15 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
     // Show loading indicator
     if (mounted) setState(() => _busy = true);
     try {
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiBaseUrl}/api/social/meta/pages/$userId'),
-        headers: {
-          'Content-Type': 'application/json',
-          if (token.isNotEmpty) 'Authorization': 'Bearer $token',
-        },
-      ).timeout(const Duration(seconds: 10));
+      final response = await http
+          .get(
+            Uri.parse('${AppConfig.apiBaseUrl}/api/social/meta/pages/$userId'),
+            headers: {
+              'Content-Type': 'application/json',
+              if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+            },
+          )
+          .timeout(const Duration(seconds: 10));
 
       if (!mounted) return;
 
@@ -1064,14 +1079,25 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
                               page['instagram_business_account'] != null
                                   ? '@${page['instagram_business_account']['username'] ?? ''}'
                                   : 'No Instagram linked',
-                              style: TextStyle(color: colors.muted, fontSize: 12),
+                              style: TextStyle(
+                                color: colors.muted,
+                                fontSize: 12,
+                              ),
                             ),
-                            trailing: page['id'] == _connectedAccounts['facebook']
-                                ? Icon(Icons.check_circle, color: colors.accent)
-                                : null,
+                            trailing:
+                                page['id'] == _connectedAccounts['facebook']
+                                    ? Icon(
+                                      Icons.check_circle,
+                                      color: colors.accent,
+                                    )
+                                    : null,
                             onTap: () async {
                               Navigator.of(dialogContext).pop();
-                              await _selectPage(screenContext, l10n, page['id'] as String);
+                              await _selectPage(
+                                screenContext,
+                                l10n,
+                                page['id'] as String,
+                              );
                             },
                           ),
                           const Divider(),
@@ -1109,7 +1135,8 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
         }
       } else if (response.statusCode == 401) {
         await AuthService.instance.clearSession();
-        if (mounted) Navigator.of(screenContext).pushReplacementNamed(AppRoutes.login);
+        if (mounted)
+          Navigator.of(screenContext).pushReplacementNamed(AppRoutes.login);
       } else {
         _notice(l10n.line('smiUnreachable'));
       }
@@ -1122,20 +1149,26 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
     }
   }
 
-  Future<void> _selectPage(BuildContext screenContext, AppLocalizations l10n, String pageId) async {
+  Future<void> _selectPage(
+    BuildContext screenContext,
+    AppLocalizations l10n,
+    String pageId,
+  ) async {
     if (AuthService.instance.session == null) return;
     final userId = AuthService.instance.session!.userId;
     final token = AuthService.instance.session?.accessToken ?? '';
     if (mounted) setState(() => _busy = true);
     try {
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiBaseUrl}/api/social/meta/select-page'),
-        headers: {
-          'Content-Type': 'application/json',
-          if (token.isNotEmpty) 'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({ 'userId': userId, 'pageId': pageId }),
-      ).timeout(const Duration(seconds: 10));
+      final response = await http
+          .post(
+            Uri.parse('${AppConfig.apiBaseUrl}/api/social/meta/select-page'),
+            headers: {
+              'Content-Type': 'application/json',
+              if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({'userId': userId, 'pageId': pageId}),
+          )
+          .timeout(const Duration(seconds: 10));
       if (!mounted) return;
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final body = jsonDecode(response.body) as Map<String, dynamic>;
@@ -1157,7 +1190,10 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
     }
   }
 
-  Future<void> _disconnectFacebook(BuildContext screenContext, AppLocalizations l10n) async {
+  Future<void> _disconnectFacebook(
+    BuildContext screenContext,
+    AppLocalizations l10n,
+  ) async {
     if (AuthService.instance.session == null) {
       _notice(l10n.line('smiSignIn'));
       return;
@@ -1166,14 +1202,16 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
     final token = AuthService.instance.session?.accessToken ?? '';
     if (mounted) setState(() => _busy = true);
     try {
-      final response = await http.post(
-        Uri.parse('${AppConfig.apiBaseUrl}/api/social/disconnect'),
-        headers: {
-          'Content-Type': 'application/json',
-          if (token.isNotEmpty) 'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({ 'userId': userId, 'platform': 'facebook' }),
-      ).timeout(const Duration(seconds: 10));
+      final response = await http
+          .post(
+            Uri.parse('${AppConfig.apiBaseUrl}/api/social/disconnect'),
+            headers: {
+              'Content-Type': 'application/json',
+              if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({'userId': userId, 'platform': 'facebook'}),
+          )
+          .timeout(const Duration(seconds: 10));
       if (!mounted) return;
       if (response.statusCode >= 200 && response.statusCode < 300) {
         await _loadConnectedAccounts();
@@ -1314,28 +1352,28 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
                   label: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                   SocialPlatformMark(
-                     platform: platform,
-                     size: 18,
-                     facebookColor:
-                         _selectedPlatforms.contains(platform)
-                             ? Colors.white
-                             : colors.accent,
-                   ),
-                   const SizedBox(width: 6),
-                   Text(platform[0].toUpperCase() + platform.substring(1)),
-                 ],
-               ),
-               selected: _selectedPlatforms.contains(platform),
-               onSelected: (selected) {
-                 setState(() {
-                   if (selected) {
-                     _selectedPlatforms.add(platform);
-                   } else if (_selectedPlatforms.length > 1) {
-                     _selectedPlatforms.remove(platform);
-                   }
-                 });
-               },
+                      SocialPlatformMark(
+                        platform: platform,
+                        size: 18,
+                        facebookColor:
+                            _selectedPlatforms.contains(platform)
+                                ? Colors.white
+                                : colors.accent,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(platform[0].toUpperCase() + platform.substring(1)),
+                    ],
+                  ),
+                  selected: _selectedPlatforms.contains(platform),
+                  onSelected: (selected) {
+                    setState(() {
+                      if (selected) {
+                        _selectedPlatforms.add(platform);
+                      } else if (_selectedPlatforms.length > 1) {
+                        _selectedPlatforms.remove(platform);
+                      }
+                    });
+                  },
                 ),
             ],
           ),
@@ -1374,34 +1412,35 @@ class _SocialIntegrationScreenState extends State<SocialIntegrationScreen>
                     _uploading ? null : () => _pick(SocialMediaKind.document),
                 icon: const Icon(Icons.attach_file),
                 label: Text(l10n.line('smiAddDocument')),
-               ),
-             ],
-           ),
-           if (_selectedPlatforms.contains('instagram') && _media == null) ...[
-             const SizedBox(height: 8),
-             Text(
-               'Instagram requires an image (JPEG) or video (MP4/Reels) before publishing.',
-               style: TextStyle(color: Colors.orange, fontSize: 12),
-             ),
-           ],
-           if (_selectedPlatforms.contains('whatsapp')) ...[
-             const SizedBox(height: 12),
-             Text(
-               'WhatsApp Recipients',
-               style: TextStyle(color: colors.text, fontWeight: FontWeight.w700),
-             ),
-             const SizedBox(height: 6),
-             TextField(
-               key: const Key('smi-whatsapp-recipients'),
-               controller: _whatsappRecipients,
-               maxLines: 2,
-               decoration: InputDecoration(
-                 hintText: 'Enter phone numbers separated by commas (e.g., +1234567890, +0987654321)',
-               ),
-             ),
-           ],
-           const SizedBox(height: 12),
-           _Panel(
+              ),
+            ],
+          ),
+          if (_selectedPlatforms.contains('instagram') && _media == null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Instagram requires an image (JPEG) or video (MP4/Reels) before publishing.',
+              style: TextStyle(color: Colors.orange, fontSize: 12),
+            ),
+          ],
+          if (_selectedPlatforms.contains('whatsapp')) ...[
+            const SizedBox(height: 12),
+            Text(
+              'WhatsApp Recipients',
+              style: TextStyle(color: colors.text, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            TextField(
+              key: const Key('smi-whatsapp-recipients'),
+              controller: _whatsappRecipients,
+              maxLines: 2,
+              decoration: InputDecoration(
+                hintText:
+                    'Enter phone numbers separated by commas (e.g., +1234567890, +0987654321)',
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          _Panel(
             colors: colors,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

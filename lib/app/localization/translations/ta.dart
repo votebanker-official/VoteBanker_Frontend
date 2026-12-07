@@ -882,4 +882,35 @@ const taTranslations = <String, String>{
       'Choose a date and time. The post is saved only if the server accepts it.',
   'teamCardBody':
       'Manage your team members, assign roles, and track their progress.',
+  'blueTikLead': 'உங்கள்',
+  'blueTikAccent': 'ப்ளூ டிக் உதவி',
+  'blueTikSubtitle':
+      'உங்கள் சோஷியல் கணக்குகளை சரிபார்த்து, பின்தொடர்பாளர்களுடன் நம்பிக்கையை அதிகரிக்கவும்.',
+  'blueTikVerifiedOn': '{platform}-ல் சரிபார்க்கப்பட்டு கொள்ளவும்',
+  'blueTikBookNow': 'இப்போது புக் செய்யவும்',
+  'blueTikBundle': 'மூன்று ப்ளூ டிக் பெறுங்கள்',
+  'blueTikSkip': 'இப்போது தவிர்க்கவும்',
+  'blueTikDisclaimer':
+      'இதுவே விலைகள் VOTE BANKER உதவி கட்டணம். பிளேட்ட்பாரம் சப்ஸ்கிரிப்சன் கட்டணம், தகுதி மற்றும் அனுமதி வேறென διοberdگیப்படும். ப்ளூ டிக் நிச்சயமாக இல்லை.',
+  'blueTikFormTitle': 'சரிபார்ப்பு உதவி விண்ணப்பம்',
+  'blueTikSelected': 'தேர்ந்தெடுக்கப்பட்ட சேவை',
+  'blueTikLeaderName': 'தலைவரின் பெயர்',
+  'blueTikMobile': 'மோபைல் எண்',
+  'blueTikEmail': 'மின்னஞ்சல்',
+  'blueTikProfileUrl': '{platform} சுயவிவர URL',
+  'blueTikSubmit': 'விண்ணப்பம் சமர்ப்பிக்கவும்',
+  'blueTikSaving': 'தயவுசெய்து காத்திருக்கவும்...',
+  'blueTikSaveFailed': 'விண்ணப்பம் சேமிக்க முடியவில்லை. தயவு செய்து மீண்டும் முயற்சிக்கவும்.',
+  'blueTikNameRequired': 'தலைவரின் பெயர் உள்ளிடவும்.',
+  'blueTikMobileInvalid': 'சரியான மோபைல் எண்ணை உள்ளிடவும்.',
+  'blueTikEmailInvalid': 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.',
+  'blueTikUrlInvalid': 'https:// மூலம் தொடங்கும் சுயவிவர URL ஐ உள்ளிடவும்.',
+  'blueTikConfirmTitle': 'விண்ணப்பம் சமர்ப்பிக்கப்பட்டது',
+  'blueTikConfirmBody': 'ங்கள் {service} ({price}) க்கு உங்கள் கோரிக்கையை பெற்றோம்.',
+  'blueTikStatusPending': 'பிளேட்ட்பாரம் காணல் சூழ்நிலை',
+  'blueTikPendingNote':
+      'பிளேட்ட்பாரம் சரிபார்ப்பை உறுதிப்படுத்தவில்லை. VOTE BANKER ப்ளூ டிக் அளிக்கவோ உறுதிப்படுத்தவோ இயலாது.',
+  'blueTikDone': 'முடிந்தது',
+  'blueTikAssistanceNote':
+      'தவிர உதவி கட்டணம் மட்டுமே. இது ப்ளூ டிக் அனுமதியோ உறுதியோ தராது.',
 };

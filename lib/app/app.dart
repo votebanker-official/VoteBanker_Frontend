@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../core/services/auth_browser.dart';
 import '../core/services/auth_service.dart';
@@ -236,11 +237,18 @@ class _AppRouteObserver extends NavigatorObserver {
         AppRoutes.showsMobileNavigation(normalized) &&
         (normalized != AppRoutes.website ||
             args == AppRoutes.mobileNavigationArgument);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    void updateRouteState() {
       if (_disposed) return;
       activeRouteName.value = normalized;
       activeRouteShowsMobileNavigation.value = showsMobileNavigation;
-    });
+    }
+
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => updateRouteState());
+    } else {
+      updateRouteState();
+    }
   }
 
   @override

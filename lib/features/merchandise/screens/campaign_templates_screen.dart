@@ -30,11 +30,7 @@ import 'merchandise_design_screen.dart';
 /// One campaign product at a time. A signed-in leader's party symbol and
 /// profile photo are drawn on the product. Guests see the product only.
 class CampaignTemplatesScreen extends StatefulWidget {
-  const CampaignTemplatesScreen({
-    this.service,
-    this.products,
-    super.key,
-  });
+  const CampaignTemplatesScreen({this.service, this.products, super.key});
 
   final MerchandiseService? service;
   final List<MerchandiseProduct>? products;
@@ -295,6 +291,9 @@ class _CampaignTemplatesScreenState extends State<CampaignTemplatesScreen> {
         signedIn && identity.loaded && !identity.hasPhoto
             ? 'Add your profile photo on your profile to print it on this product.'
             : null;
+    final onSkip =
+        () => AppRouter.open(context, AppRoutes.voterSupportAssistant);
+    final wide = MediaQuery.sizeOf(context).width >= 800;
     return Scaffold(
       backgroundColor:
           palette.isDark ? palette.background : const Color(0xFFF4F7FB),
@@ -310,20 +309,23 @@ class _CampaignTemplatesScreenState extends State<CampaignTemplatesScreen> {
                   child: Row(
                     children: [
                       IconButton(
+                        key: const Key('campaign-templates-back'),
                         tooltip: 'Back',
                         onPressed:
-                            () => AppRouter.back(context, AppRoutes.voterLists),
+                            () =>
+                                AppRouter.backTo(context, AppRoutes.voterLists),
                         icon: const Icon(Icons.arrow_back),
                       ),
                       const Spacer(),
                       const ThemeToggle(),
                       const SizedBox(width: 6),
                       const LanguageSelector(),
-                      const SizedBox(width: 6),
-                      CircularSkipButton(
-                        onPressed: () =>
-                            AppRouter.open(context, AppRoutes.ready),
-                      ),
+                      // Web keeps the Skip button in the top bar. On mobile it
+                      // is rendered just below the product card instead.
+                      if (wide) ...[
+                        const SizedBox(width: 6),
+                        CircularSkipButton(onPressed: onSkip),
+                      ],
                     ],
                   ),
                 ),
@@ -347,10 +349,14 @@ class _CampaignTemplatesScreenState extends State<CampaignTemplatesScreen> {
                         onQuantity: (value) => _setQuantity(product, value),
                         onDesign: () => _open(product),
                         onBook: () => _book(product),
+                        onSkip: onSkip,
                         onPrevious: index == 0 ? null : () => _go(index - 1),
                         onNext:
                             index == _products.length - 1
-                                ? () => AppRouter.open(context, AppRoutes.ready)
+                                ? () => AppRouter.open(
+                                  context,
+                                  AppRoutes.voterSupportAssistant,
+                                )
                                 : () => _go(index + 1),
                       );
                     },
@@ -382,6 +388,7 @@ class _ProductShowcase extends StatelessWidget {
     required this.onQuantity,
     required this.onDesign,
     required this.onBook,
+    required this.onSkip,
     this.party,
     this.photo,
     this.prompt,
@@ -401,6 +408,7 @@ class _ProductShowcase extends StatelessWidget {
   final ValueChanged<int> onQuantity;
   final VoidCallback onDesign;
   final VoidCallback onBook;
+  final VoidCallback onSkip;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
 
@@ -420,12 +428,12 @@ class _ProductShowcase extends StatelessWidget {
             wide ? 28 : 16,
             wide ? 8 : 6,
           ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1040),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 4),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1040),
+              child: Column(
+                children: [
+                  const SizedBox(height: 4),
                   Text.rich(
                     TextSpan(
                       style: TextStyle(
@@ -473,6 +481,15 @@ class _ProductShowcase extends StatelessWidget {
                       onNext: onNext,
                     ),
                   ),
+                  // Mobile only: Skip button on the extreme right, just below
+                  // the product card. Web keeps the button in the top bar.
+                  if (!wide) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: CircularSkipButton(onPressed: onSkip),
+                    ),
+                  ],
                   SizedBox(height: wide ? 8 : 6),
                   Text(
                     product.name,

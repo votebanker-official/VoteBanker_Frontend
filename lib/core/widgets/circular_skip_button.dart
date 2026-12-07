@@ -1,59 +1,69 @@
 import 'package:flutter/material.dart';
 
-/// Compact skip control shared by the mobile and web layouts.
+/// Pill-shaped Skip control shared by the mobile and web layouts.
 ///
-/// Place it at the top-right of the scrolling page content. Do not put it in
-/// the app bar, navigation bar, or footer, and do not pin it to the viewport.
+/// The visual design (dark grey pill, white bold label, white skip icon on the
+/// right) is fixed here so every screen stays consistent. Positioning is the
+/// responsibility of the caller — prefer [SkipButtonOverlay] for card/form
+/// screens so the button lands on the right side of the content on mobile and
+/// next to the card on web.
 class CircularSkipButton extends StatelessWidget {
   const CircularSkipButton({required this.onPressed, super.key});
 
   final VoidCallback? onPressed;
 
-  static const Color background = Color(0xFF0866FF);
-  static const double buttonWidth = 76;
+  /// Dark grey pill that stays clearly visible on light and dark backgrounds.
+  static const Color background = Color(0xFF2B2F36);
   static const double buttonHeight = 44;
+  static const double horizontalPadding = 20;
 
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
-    final size = buttonWidth;
     return Semantics(
       button: true,
       enabled: enabled,
       label: 'Skip',
       child: Material(
         color: enabled ? background : background.withValues(alpha: 0.45),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(buttonHeight / 2),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,
           customBorder: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(buttonHeight / 2),
           ),
           hoverColor: Colors.white.withValues(alpha: 0.14),
           highlightColor: Colors.white.withValues(alpha: 0.18),
           splashColor: Colors.white.withValues(alpha: 0.24),
-          child: SizedBox(
-            width: size,
-            height: buttonHeight,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.keyboard_double_arrow_right_rounded,
-                  color: Colors.white,
-                  size: 16,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  'Skip',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+            ),
+            child: SizedBox(
+              height: buttonHeight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Skip',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.skip_next_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

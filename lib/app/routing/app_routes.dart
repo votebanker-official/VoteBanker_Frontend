@@ -35,6 +35,7 @@ abstract final class AppRoutes {
   static const blueTik = '/blue-tik';
   static const voterLists = '/voter-lists';
   static const campaignTemplates = '/campaign-templates';
+  static const voterSupportAssistant = '/personal-vote-banker';
   static const speechPreview = '/campaign-templates/speech-preview';
   static const vrmRecords = '/vrm/records';
   static const vrmGetMore = '/vrm/get-more';

@@ -16,7 +16,7 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/services/auth_browser.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/onboarding_progress_service.dart';
-import '../../../core/widgets/circular_skip_button.dart';
+import '../../../core/widgets/skip_button_overlay.dart';
 import '../../../core/widgets/language_selector.dart';
 import '../../../core/widgets/theme_toggle.dart';
 import '../services/social_connection_service.dart';
@@ -393,26 +393,22 @@ class _SocialSetupScreenState extends State<SocialSetupScreen>
                 builder: (context, constraints) {
                   final wide = constraints.maxWidth >= 860;
                   final gutter = wide ? 28.0 : 16.0;
-                  return SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 28),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1080),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: CircularSkipButton(
-                                onPressed:
-                                    () => AppRouter.open(
-                                      context,
-                                      AppRoutes.blueTik,
-                                    ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            _SocialHero(
+                  return SkipButtonOverlay(
+                    onPressed:
+                        () => AppRouter.open(
+                          context,
+                          AppRoutes.blueTik,
+                        ),
+                    contentMaxWidth: 1080,
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 28),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1080),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _SocialHero(
                               title: l10n.socialTitle,
                               subtitle: l10n.socialBody,
                               backLabel: l10n.line('backToProfile'),
@@ -543,6 +539,7 @@ class _SocialSetupScreenState extends State<SocialSetupScreen>
                               ),
                             ),
                           ],
+                        ),
                         ),
                       ),
                     ),

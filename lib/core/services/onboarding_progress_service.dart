@@ -58,6 +58,8 @@ class OnboardingProgressService {
     '/domain',
     '/social',
     '/blue-tik',
+    '/campaign-templates',
+    '/personal-vote-banker',
     '/ready',
   ];
 
@@ -77,6 +79,8 @@ class OnboardingProgressService {
     '/social',
     '/blue-tik',
     '/voter-lists',
+    '/campaign-templates',
+    '/personal-vote-banker',
     '/ready',
     '/dashboard',
   };
