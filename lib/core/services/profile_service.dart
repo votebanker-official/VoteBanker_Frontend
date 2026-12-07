@@ -50,7 +50,8 @@ class ProfileService {
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile'),
             headers: {'Authorization': 'Bearer ${session.accessToken}'},
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, session.accessToken);
       if (response.statusCode < 200 || response.statusCode >= 300) return null;
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) return null;
@@ -74,8 +75,9 @@ class ProfileService {
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile'),
             headers: {'Authorization': 'Bearer ${session.accessToken}'},
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
       if (response.statusCode == 401) {
+        await _clearSessionOnUnauthorized(response, session.accessToken);
         throw const ProfileServiceException('unauthorized');
       }
       if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -113,7 +115,8 @@ class ProfileService {
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile'),
             headers: {'Authorization': 'Bearer ${session.accessToken}'},
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, session.accessToken);
       if (response.statusCode < 200 || response.statusCode >= 300) return null;
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) return null;
@@ -132,7 +135,8 @@ class ProfileService {
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile'),
             headers: {'Authorization': 'Bearer ${session.accessToken}'},
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, session.accessToken);
       if (response.statusCode < 200 || response.statusCode >= 300) return null;
       final decoded = jsonDecode(response.body);
       return decoded is Map<String, dynamic> ? decoded : null;
@@ -145,7 +149,7 @@ class ProfileService {
     final session = AuthService.instance.session;
     if (session == null) return;
     try {
-      await http
+      final response = await http
           .put(
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile'),
             headers: {
@@ -154,9 +158,20 @@ class ProfileService {
             },
             body: jsonEncode({'last_route': route}),
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, session.accessToken);
     } catch (_) {
       // Route persistence must not block navigation.
+    }
+  }
+
+  Future<void> _clearSessionOnUnauthorized(
+    http.Response response,
+    String accessToken,
+  ) async {
+    if (response.statusCode == 401 &&
+        AuthService.instance.session?.accessToken == accessToken) {
+      await AuthService.instance.clearSession();
     }
   }
 
@@ -164,7 +179,7 @@ class ProfileService {
     try {
       final response = await http
           .get(Uri.parse(url))
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
       if (response.statusCode < 200 || response.statusCode >= 300) return null;
       if (response.bodyBytes.length > maxPhotoBytes) return null;
       return response.bodyBytes;
@@ -350,7 +365,8 @@ class ProfileService {
             headers: {'Authorization': 'Bearer $token', 'Content-Type': type},
             body: bytes,
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, token);
       if (response.statusCode < 200 || response.statusCode >= 300) return null;
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) return '';
@@ -369,7 +385,8 @@ class ProfileService {
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile/photo'),
             headers: {'Authorization': 'Bearer $token'},
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, token);
       return response.statusCode >= 200 && response.statusCode < 300;
     } catch (_) {
       return false;
@@ -387,7 +404,8 @@ class ProfileService {
             },
             body: jsonEncode(payload),
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, token);
       return response.statusCode >= 200 && response.statusCode < 300;
     } catch (_) {
       return false;
