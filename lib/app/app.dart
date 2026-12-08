@@ -221,9 +221,27 @@ class _AppRouteObserver extends NavigatorObserver {
   final ValueNotifier<String?> activeRouteName;
   final ValueNotifier<bool> activeRouteShowsMobileNavigation;
   bool _disposed = false;
+  String? _pendingRouteName;
+  bool? _pendingShowsMobileNavigation;
+  bool _routeUpdateScheduled = false;
 
   void dispose() {
     _disposed = true;
+  }
+
+  void _flushRouteState() {
+    if (_disposed) return;
+    final normalized = _pendingRouteName;
+    final showsMobileNavigation = _pendingShowsMobileNavigation;
+    _pendingRouteName = null;
+    _pendingShowsMobileNavigation = null;
+    if (normalized == null || showsMobileNavigation == null) return;
+    if (activeRouteName.value != normalized) {
+      activeRouteName.value = normalized;
+    }
+    if (activeRouteShowsMobileNavigation.value != showsMobileNavigation) {
+      activeRouteShowsMobileNavigation.value = showsMobileNavigation;
+    }
   }
 
   void _update(Route<dynamic>? route) {
@@ -237,17 +255,19 @@ class _AppRouteObserver extends NavigatorObserver {
         AppRoutes.showsMobileNavigation(normalized) &&
         (normalized != AppRoutes.website ||
             args == AppRoutes.mobileNavigationArgument);
-    void updateRouteState() {
-      if (_disposed) return;
-      activeRouteName.value = normalized;
-      activeRouteShowsMobileNavigation.value = showsMobileNavigation;
-    }
 
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => updateRouteState());
-    } else {
-      updateRouteState();
+    _pendingRouteName = normalized;
+    _pendingShowsMobileNavigation = showsMobileNavigation;
+
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.idle) {
+      _flushRouteState();
+    } else if (!_routeUpdateScheduled) {
+      _routeUpdateScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _routeUpdateScheduled = false;
+        _flushRouteState();
+      });
     }
   }
 
