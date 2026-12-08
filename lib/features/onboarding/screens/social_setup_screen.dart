@@ -1,14 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/localization/app_localizations.dart';
 import '../../../app/routing/app_router.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/services/auth_browser.dart';
 import '../../../core/services/auth_service.dart';
@@ -34,6 +37,7 @@ class _SocialSetupScreenState extends State<SocialSetupScreen>
       widget.service ?? SocialConnectionService();
   final Map<String, SocialConnection> _connections = {};
   String? _busyId;
+  String? _error;
   var _handledReturn = false;
 
   @override
@@ -62,25 +66,55 @@ class _SocialSetupScreenState extends State<SocialSetupScreen>
   Future<void> _load() async {
     if (AuthService.instance.session == null) return;
     try {
-      final rows = await _service.load();
-      if (!mounted) return;
-      setState(() {
-        _connections
-          ..clear()
-          ..addEntries(rows.map((row) => MapEntry(row.provider, row)));
-      });
+      final userId = AuthService.instance.session!.userId;
+      final token = AuthService.instance.session?.accessToken ?? '';
+      final response = await http.get(
+        Uri.parse('${AppConfig.apiBaseUrl}/api/social/accounts/$userId'),
+        headers: {
+          'Content-Type': 'application/json',
+          if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+        },
+      ).timeout(const Duration(seconds: 30));
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final body = jsonDecode(response.body) as Map<String, dynamic>;
+        if (body['success'] == true) {
+          final accounts = body['accounts'] as List? ?? [];
+          if (mounted) {
+            setState(() {
+              _connections.clear();
+              for (final acc in accounts) {
+                if (acc is Map) {
+                  final provider = acc['platform'] as String? ?? '';
+                  final accountName =
+                      acc['account_name'] as String? ?? '';
+                  _connections[provider] = SocialConnection(
+                    provider: provider,
+                    status: 'connected',
+                    accountName: accountName,
+                    accountUsername: '',
+                    detail: '',
+                  );
+                }
+              }
+              _error = null;
+            });
+          }
+        }
+      }
     } catch (_) {
-      // A missing table or signed-out session leaves every provider disconnected.
+      // Leave connections empty; error banner shown via _error if set elsewhere
     }
   }
 
   Future<void> _handleReturn() async {
     if (_handledReturn || !kIsWeb) return;
     final params = Uri.base.queryParameters;
-    final status = params['social_status'];
+    final status = params['status'];
+    final socialStatus = params['social_status'];
+    final effectiveStatus = status ?? socialStatus;
     final provider = params['provider'];
-    if (status == null ||
-        status.isEmpty ||
+    if (effectiveStatus == null ||
+        effectiveStatus.isEmpty ||
         provider == null ||
         provider.isEmpty) {
       return;
@@ -94,7 +128,7 @@ class _SocialSetupScreenState extends State<SocialSetupScreen>
     clearAuthQuery();
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    if (status == 'connected') {
+    if (effectiveStatus == 'connected') {
       await _load();
       if (!mounted) return;
       final row = _connections[provider];
@@ -115,16 +149,45 @@ class _SocialSetupScreenState extends State<SocialSetupScreen>
       );
       return;
     }
-    if (status == 'cancelled') {
+    if (effectiveStatus == 'cancelled') {
       _toast(l10n.line('socialCancelled'));
       return;
     }
-    _toast(_errorText(l10n, status));
+    _toast(_errorText(l10n, effectiveStatus));
   }
 
   Future<void> _connect(_SocialOption option) async {
     if (_busyId != null) return;
     final l10n = AppLocalizations.of(context);
+
+    // Facebook and Instagram use the backend Meta connect endpoint directly.
+    if (option.id == 'facebook' || option.id == 'instagram') {
+      if (AuthService.instance.session == null) {
+        _toast(l10n.line('socialNotSignedIn'));
+        return;
+      }
+      final userId = AuthService.instance.session!.userId;
+      final url =
+          '${AppConfig.apiBaseUrl}/api/social/meta/connect?userId=$userId';
+      try {
+        if (kIsWeb) {
+          await launchUrl(
+            Uri.parse(url),
+            mode: LaunchMode.platformDefault,
+            webOnlyWindowName: '_self',
+          );
+        } else {
+          await launchUrl(
+            Uri.parse(url),
+            mode: LaunchMode.externalApplication,
+          );
+        }
+      } catch (_) {
+        _toast(l10n.line('socialFailedConnect'));
+      }
+      return;
+    }
+
     String? errorText;
     var busy = false;
     final copy = socialConnectCopy(l10n, option.id);
@@ -354,6 +417,48 @@ class _SocialSetupScreenState extends State<SocialSetupScreen>
                                       AppRouter.back(context, AppRoutes.domain),
                             ),
                             const SizedBox(height: 16),
+                            if (_error != null)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        palette.isDark
+                                            ? const Color(0xFF450A0A)
+                                            : const Color(0xFFFEECEC),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color:
+                                          palette.isDark
+                                              ? const Color(0xFF7F1D1D)
+                                              : const Color(0xFFEF4444),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.error_outline,
+                                        color: Color(0xFFEF4444),
+                                        size: 18,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          _error!,
+                                          style: TextStyle(
+                                            color:
+                                                palette.isDark
+                                                    ? const Color(0xFFFCA5A5)
+                                                    : const Color(0xFF7F1D1D),
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             DecoratedBox(
                               decoration: BoxDecoration(
                                 color: palette.surface,
@@ -492,50 +597,79 @@ class _SocialConnectRow extends StatelessWidget {
     final muted = palette.isDark ? palette.textMuted : const Color(0xFF64748B);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      child: Row(
-        children: [
-          option.mark,
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  option.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.label(context).copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: titleColor,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: connected ? null : onConnect,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              option.mark,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      option.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.label(context).copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: titleColor,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      connected && connection!.accountName.isNotEmpty
+                          ? connection!.accountName
+                          : option.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.muted(
+                        context,
+                      ).copyWith(
+                        color: connected
+                            ? const Color(0xFF12C47A)
+                            : muted,
+                        fontWeight: connected
+                            ? FontWeight.w600
+                            : FontWeight.normal,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              if (connected) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F8EE),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Text(
+                    'Connected',
+                    style: TextStyle(
+                      color: Color(0xFF157A3A),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  connected && connection!.displayName.isNotEmpty
-                      ? connection!.displayName
-                      : option.description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.muted(
-                    context,
-                  ).copyWith(color: muted, height: 1.3),
+                const SizedBox(width: 6),
+                TextButton(onPressed: onManage, child: Text(manageLabel)),
+              ] else
+                _ConnectButton(
+                  label: connectLabel,
+                  busy: busy,
+                  onPressed: busy ? null : onConnect,
                 ),
-              ],
-            ),
+            ],
           ),
-          const SizedBox(width: 10),
-          if (connected) ...[
-            _StatusChip(label: connectedLabel),
-            const SizedBox(width: 6),
-            TextButton(onPressed: onManage, child: Text(manageLabel)),
-          ] else
-            _ConnectButton(
-              label: connectLabel,
-              busy: busy,
-              onPressed: busy ? null : onConnect,
-            ),
-        ],
+        ),
       ),
     );
   }
@@ -589,31 +723,6 @@ class _ConnectButton extends StatelessWidget {
                   Icon(Icons.chevron_right, size: 18, color: foreground),
                 ],
               ),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE8F8EE),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Color(0xFF157A3A),
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-        ),
-      ),
     );
   }
 }

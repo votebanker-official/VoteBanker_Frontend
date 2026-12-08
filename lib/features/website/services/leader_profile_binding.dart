@@ -24,10 +24,10 @@ void applyLeaderProfile(WebsiteBuilderDraft website, OnboardingDraft profile) {
 
   if (profile.photoRemoved) {
     website.profilePhoto = MediaRef();
-  } else if (profile.photoBytes != null) {
-    website.profilePhoto = MediaRef(base64: base64Encode(profile.photoBytes!));
   } else if (profile.profilePhotoUrl.trim().isNotEmpty) {
     website.profilePhoto = MediaRef(url: profile.profilePhotoUrl.trim());
+  } else if (profile.photoBytes != null) {
+    website.profilePhoto = MediaRef(base64: base64Encode(profile.photoBytes!));
   }
 
   final extra = profile.additionalProfile;

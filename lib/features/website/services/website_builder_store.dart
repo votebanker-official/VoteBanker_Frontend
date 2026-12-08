@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/services/auth_service.dart';
 import '../models/website_builder_draft.dart';
 import 'website_builder_api.dart';
 
@@ -59,6 +60,10 @@ class WebsiteBuilderStore {
   Future<WebsiteBuilderDraft?> loadPreferred() async {
     final remote = await WebsiteBuilderApi.instance.fetchMine();
     if (remote != null) {
+      final local = await loadLocal();
+      if (local?.id != null && local!.id == remote.id) {
+        WebsiteBuilderApi.instance.mergeLocalMedia(remote, local);
+      }
       await saveLocal(remote);
       return remote;
     }
@@ -95,6 +100,9 @@ class WebsiteBuilderStore {
       draft.status = remote.status;
       draft.updatedAt = remote.updatedAt;
       await saveLocal(draft);
+    } else if (AuthService.instance.isSignedIn) {
+      saveState.value = WebsiteSaveState.error;
+      return;
     }
     saveState.value = WebsiteSaveState.saved;
   }

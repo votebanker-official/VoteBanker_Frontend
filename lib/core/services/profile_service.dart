@@ -19,14 +19,30 @@ class ProfileServiceException implements Exception {
 
 /// Saves onboarding answers to the signed-in user's profile.
 class ProfileService {
-  ProfileService._();
+  ProfileService({http.Client? client}) : _client = client ?? http.Client();
 
-  static final ProfileService instance = ProfileService._();
+  static final ProfileService instance = ProfileService();
 
+  final http.Client _client;
   Future<bool> _inFlight = Future.value(true);
+  final List<void Function()> _profilePhotoListeners = [];
 
-  /// Best-effort save. Never throws, so onboarding is never blocked by it.
-  /// Saves are queued so they reach the server in the order they were made.
+  void addProfilePhotoListener(void Function() listener) {
+    _profilePhotoListeners.add(listener);
+  }
+
+  void removeProfilePhotoListener(void Function() listener) {
+    _profilePhotoListeners.remove(listener);
+  }
+
+  void _notifyProfilePhotoChanged() {
+    for (final listener in List<void Function()>.of(_profilePhotoListeners)) {
+      listener();
+    }
+  }
+
+  /// Saves are queued in order. Returns false if the profile or pending photo
+  /// could not be saved.
   Future<bool> saveDraft(OnboardingDraft draft) {
     final session = AuthService.instance.session;
     if (session == null) return Future.value(false);
@@ -34,8 +50,9 @@ class ProfileService {
     final payload = profilePayload(draft);
 
     _inFlight = _inFlight.then((_) async {
-      await _syncPhoto(session.accessToken, draft);
-      return _put(session.accessToken, payload);
+      final photoSaved = await _syncPhoto(session.accessToken, draft);
+      final profileSaved = await _put(session.accessToken, payload);
+      return photoSaved && profileSaved;
     });
     return _inFlight;
   }
@@ -45,12 +62,13 @@ class ProfileService {
     final session = AuthService.instance.session;
     if (session == null) return null;
     try {
-      final response = await http
+      final response = await _client
           .get(
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile'),
             headers: {'Authorization': 'Bearer ${session.accessToken}'},
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, session.accessToken);
       if (response.statusCode < 200 || response.statusCode >= 300) return null;
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) return null;
@@ -69,13 +87,14 @@ class ProfileService {
       throw const ProfileServiceException('unauthorized');
     }
     try {
-      final response = await http
+      final response = await _client
           .get(
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile'),
             headers: {'Authorization': 'Bearer ${session.accessToken}'},
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
       if (response.statusCode == 401) {
+        await _clearSessionOnUnauthorized(response, session.accessToken);
         throw const ProfileServiceException('unauthorized');
       }
       if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -108,12 +127,13 @@ class ProfileService {
     final session = AuthService.instance.session;
     if (session == null) return null;
     try {
-      final response = await http
+      final response = await _client
           .get(
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile'),
             headers: {'Authorization': 'Bearer ${session.accessToken}'},
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, session.accessToken);
       if (response.statusCode < 200 || response.statusCode >= 300) return null;
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) return null;
@@ -127,12 +147,13 @@ class ProfileService {
     final session = AuthService.instance.session;
     if (session == null) return null;
     try {
-      final response = await http
+      final response = await _client
           .get(
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile'),
             headers: {'Authorization': 'Bearer ${session.accessToken}'},
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, session.accessToken);
       if (response.statusCode < 200 || response.statusCode >= 300) return null;
       final decoded = jsonDecode(response.body);
       return decoded is Map<String, dynamic> ? decoded : null;
@@ -145,7 +166,7 @@ class ProfileService {
     final session = AuthService.instance.session;
     if (session == null) return;
     try {
-      await http
+      final response = await _client
           .put(
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile'),
             headers: {
@@ -154,17 +175,28 @@ class ProfileService {
             },
             body: jsonEncode({'last_route': route}),
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, session.accessToken);
     } catch (_) {
       // Route persistence must not block navigation.
     }
   }
 
+  Future<void> _clearSessionOnUnauthorized(
+    http.Response response,
+    String accessToken,
+  ) async {
+    if (response.statusCode == 401 &&
+        AuthService.instance.session?.accessToken == accessToken) {
+      await AuthService.instance.clearSession();
+    }
+  }
+
   Future<Uint8List?> downloadPhoto(String url) async {
     try {
-      final response = await http
+      final response = await _client
           .get(Uri.parse(url))
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
       if (response.statusCode < 200 || response.statusCode >= 300) return null;
       if (response.bodyBytes.length > maxPhotoBytes) return null;
       return response.bodyBytes;
@@ -244,7 +276,21 @@ class ProfileService {
   static String? photoUrlFromProfile(Map<String, dynamic> profile) {
     final url = profile['profile_photo_url'];
     if (url is! String || url.trim().isEmpty) return null;
-    return url.trim();
+    final normalizedUrl = url.trim();
+    final updatedAt = profile['updated_at'];
+    if (updatedAt is! String || updatedAt.trim().isEmpty) {
+      return normalizedUrl;
+    }
+
+    final uri = Uri.tryParse(normalizedUrl);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+      return normalizedUrl;
+    }
+    return uri
+        .replace(
+          queryParameters: {...uri.queryParameters, 'v': updatedAt.trim()},
+        )
+        .toString();
   }
 
   static void applyProfile(
@@ -312,45 +358,68 @@ class ProfileService {
     if (draft.additionalProfile.isEmpty && additional is Map) {
       draft.additionalProfile = Map<String, dynamic>.from(additional);
     }
-    final photoUrl = photoUrlFromProfile(profile);
-    if (photoUrl != null &&
-        draft.photoBytes == null &&
-        !draft.photoRemoved &&
-        draft.profilePhotoUrl.isEmpty) {
-      draft.profilePhotoUrl = photoUrl;
+    if (!draft.photoPendingUpload && !draft.photoRemoved) {
+      final oldPhotoBytes = draft.photoBytes;
+      final oldPhotoUrl = draft.profilePhotoUrl;
+      final nextPhotoUrl = photoUrlFromProfile(profile) ?? '';
+      final keepPhotoBytes =
+          oldPhotoBytes != null &&
+          oldPhotoUrl.isNotEmpty &&
+          nextPhotoUrl.isNotEmpty &&
+          _photoReferenceKey(oldPhotoUrl) == _photoReferenceKey(nextPhotoUrl);
+      draft
+        ..photoBytes = keepPhotoBytes ? oldPhotoBytes : null
+        ..profilePhotoUrl = nextPhotoUrl;
+      if ((!keepPhotoBytes && oldPhotoBytes != null) ||
+          oldPhotoUrl != draft.profilePhotoUrl) {
+        instance._notifyProfilePhotoChanged();
+      }
     }
   }
 
-  Future<void> _syncPhoto(String token, OnboardingDraft draft) async {
-    if (draft.photoPendingUpload && draft.photoBytes != null) {
-      final uploaded = await _uploadPhoto(token, draft.photoBytes!);
-      if (uploaded != null) {
-        draft
-          ..profilePhotoUrl = uploaded
-          ..photoPendingUpload = false
-          ..photoRemoved = false;
-      }
-    } else if (draft.photoRemoved) {
-      final removed = await _deletePhoto(token);
-      if (removed) {
-        draft
-          ..profilePhotoUrl = ''
-          ..photoRemoved = false;
-      }
+  static String _photoReferenceKey(String url) {
+    final uri = Uri.tryParse(url.trim());
+    if (uri == null) return url.trim();
+    final query = Map<String, String>.of(uri.queryParameters)..remove('v');
+    return uri.replace(queryParameters: query).toString();
+  }
+
+  Future<bool> _syncPhoto(String token, OnboardingDraft draft) async {
+    if (draft.photoPendingUpload) {
+      final bytes = draft.photoBytes;
+      if (bytes == null) return false;
+      final uploaded = await _uploadPhoto(token, bytes);
+      if (uploaded == null || uploaded.isEmpty) return false;
+      draft
+        ..profilePhotoUrl = uploaded
+        ..photoPendingUpload = false
+        ..photoRemoved = false;
+      _notifyProfilePhotoChanged();
+      return true;
     }
+    if (draft.photoRemoved) {
+      final removed = await _deletePhoto(token);
+      if (!removed) return false;
+      draft
+        ..profilePhotoUrl = ''
+        ..photoRemoved = false;
+      _notifyProfilePhotoChanged();
+    }
+    return true;
   }
 
   Future<String?> _uploadPhoto(String token, Uint8List bytes) async {
     final type = photoContentType(bytes);
     if (type == null || bytes.length > maxPhotoBytes) return null;
     try {
-      final response = await http
+      final response = await _client
           .post(
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile/photo'),
             headers: {'Authorization': 'Bearer $token', 'Content-Type': type},
             body: bytes,
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, token);
       if (response.statusCode < 200 || response.statusCode >= 300) return null;
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) return '';
@@ -364,12 +433,13 @@ class ProfileService {
 
   Future<bool> _deletePhoto(String token) async {
     try {
-      final response = await http
+      final response = await _client
           .delete(
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile/photo'),
             headers: {'Authorization': 'Bearer $token'},
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, token);
       return response.statusCode >= 200 && response.statusCode < 300;
     } catch (_) {
       return false;
@@ -378,7 +448,7 @@ class ProfileService {
 
   Future<bool> _put(String token, Map<String, dynamic> payload) async {
     try {
-      final response = await http
+      final response = await _client
           .put(
             Uri.parse('${AppConfig.apiBaseUrl}/api/profile'),
             headers: {
@@ -387,7 +457,8 @@ class ProfileService {
             },
             body: jsonEncode(payload),
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
+      await _clearSessionOnUnauthorized(response, token);
       return response.statusCode >= 200 && response.statusCode < 300;
     } catch (_) {
       return false;

@@ -64,7 +64,9 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
     final name = _value(profile, 'full_name', session?.fullName);
     final title = _value(profile, 'designation');
     final organization = _value(profile, 'organization');
-    final photoUrl = _value(profile, 'profile_photo_url', session?.avatarUrl);
+    final photoUrl =
+        ProfileService.photoUrlFromProfile(profile) ??
+        _value(profile, 'profile_photo_url', session?.avatarUrl);
     final fields = <(String, String, IconData)>[
       ('Organization', organization, Icons.flag_outlined),
       ('Role', title, Icons.badge_outlined),
@@ -73,10 +75,10 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
         _value(profile, 'assembly_constituency'),
         Icons.location_city_outlined,
       ),
-      ('Constituency', _value(profile, 'constituency'), Icons.map_outlined),
+      ('City / District', _value(profile, 'constituency'), Icons.map_outlined),
       ('State / Region', _value(profile, 'state_region'), Icons.place_outlined),
       (
-        'Public contact',
+        'Public Contact',
         _value(profile, 'public_contact', session?.phone),
         Icons.phone_outlined,
       ),
@@ -132,7 +134,7 @@ class _MyPortfolioScreenState extends State<MyPortfolioScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              'Portfolio details',
+                              'Portfolio Details',
                               style: Theme.of(
                                 context,
                               ).textTheme.titleLarge?.copyWith(
@@ -199,6 +201,11 @@ class _IdentityCard extends StatelessWidget {
       title,
       organization,
     ].where((part) => part.isNotEmpty).join(' · ');
+    final placeholder = Icon(
+      Icons.person_outline,
+      size: 34,
+      color: palette.textMuted,
+    );
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -211,18 +218,31 @@ class _IdentityCard extends StatelessWidget {
           CircleAvatar(
             radius: 34,
             backgroundColor: palette.surfaceSecondary,
-            foregroundImage:
-                photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null,
-            onForegroundImageError:
-                photoUrl.isNotEmpty ? (error, stackTrace) {} : null,
             child:
-                photoUrl.isEmpty
-                    ? Icon(
-                      Icons.person_outline,
-                      size: 34,
-                      color: palette.textMuted,
-                    )
-                    : null,
+                photoUrl.trim().isEmpty
+                    ? placeholder
+                    : ClipOval(
+                      child: Image.network(
+                        photoUrl,
+                        key: const Key('my-portfolio-profile-photo'),
+                        width: 68,
+                        height: 68,
+                        fit: BoxFit.cover,
+                        frameBuilder: (
+                          context,
+                          child,
+                          frame,
+                          wasSynchronouslyLoaded,
+                        ) {
+                          if (wasSynchronouslyLoaded || frame != null) {
+                            return child;
+                          }
+                          return placeholder;
+                        },
+                        errorBuilder:
+                            (context, error, stackTrace) => placeholder,
+                      ),
+                    ),
           ),
           const SizedBox(width: 16),
           Expanded(

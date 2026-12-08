@@ -40,6 +40,7 @@ class _VoterSupportAssistantScreenState
   var _bookingInProgress = false;
   String? _bookingError;
   VoterSupportBooking? _createdBooking;
+  var _navigatedAfterConfirmation = false;
 
   VoterSupportBookingService get _bookingService =>
       widget.bookingService ?? VoterSupportBookingService.instance;
@@ -81,8 +82,8 @@ class _VoterSupportAssistantScreenState
     }
   }
 
-  Future<void> _showBookingConfirmation(VoterSupportBooking booking) {
-    return showDialog<void>(
+  Future<void> _showBookingConfirmation(VoterSupportBooking booking) async {
+    final confirmed = await showDialog<bool>(
       context: context,
       builder:
           (context) => AlertDialog(
@@ -115,12 +116,16 @@ class _VoterSupportAssistantScreenState
             actions: [
               TextButton(
                 key: const Key('voter-support-booking-confirmation-ok'),
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () => Navigator.of(context).pop(true),
                 child: const Text('OK'),
               ),
             ],
           ),
     );
+    if (confirmed != true || !mounted || _navigatedAfterConfirmation) return;
+
+    _navigatedAfterConfirmation = true;
+    AppRouter.replace(context, AppRoutes.ready);
   }
 
   String _bookingErrorMessage(String code) {
@@ -133,6 +138,12 @@ class _VoterSupportAssistantScreenState
         'Bookings are temporarily unavailable. Please try again later.',
       'booking_schema_unavailable' =>
         'Bookings are not available yet. Please contact support.',
+      'booking_unavailable' =>
+        'Bookings are temporarily unavailable. Please try again later.',
+      'booking_save_failed' =>
+        'The booking could not be saved. Please try again.',
+      'booking_conflict' =>
+        'A booking request is already being processed. Please try again.',
       'bad_response' => 'The booking could not be confirmed. Please try again.',
       _ => 'The booking could not be saved. Please try again.',
     };

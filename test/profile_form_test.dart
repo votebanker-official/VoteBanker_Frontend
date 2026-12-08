@@ -1,4 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:votebanker/core/services/auth_service.dart';
 import 'package:votebanker/core/services/profile_service.dart';
 import 'package:votebanker/features/onboarding/data/assembly_constituency.dart';
 import 'package:votebanker/features/onboarding/data/contact_number.dart';
@@ -8,6 +13,109 @@ import 'package:votebanker/features/onboarding/data/state_search.dart';
 import 'package:votebanker/features/onboarding/models/onboarding_draft.dart';
 
 void main() {
+  test(
+    'failed photo upload is not reported as a successful profile save',
+    () async {
+      final previousSession = AuthService.instance.session;
+      addTearDown(() => AuthService.instance.session = previousSession);
+      AuthService.instance.session = const AuthSession(
+        accessToken: 'test-access-token',
+        refreshToken: 'test-refresh-token',
+        userId: '00000000-0000-4000-8000-000000000001',
+        phone: '+919800000001',
+      );
+
+      final paths = <String>[];
+      final client = MockClient((request) async {
+        paths.add(request.url.path);
+        if (request.url.path == '/api/profile/photo') {
+          return http.Response('{"error":"upload_failed"}', 500);
+        }
+        return http.Response('{}', 200);
+      });
+      addTearDown(client.close);
+      final service = ProfileService(client: client);
+      final draft =
+          OnboardingDraft()
+            ..fullName = 'Srushti'
+            ..photoBytes = Uint8List.fromList([0xff, 0xd8, 0xff])
+            ..photoPendingUpload = true;
+
+      expect(await service.saveDraft(draft), isFalse);
+      expect(paths, contains('/api/profile/photo'));
+      expect(paths, contains('/api/profile'));
+      expect(draft.photoPendingUpload, isTrue);
+    },
+  );
+
+  test('successful photo upload saves its latest URL to the draft', () async {
+    final previousSession = AuthService.instance.session;
+    addTearDown(() => AuthService.instance.session = previousSession);
+    AuthService.instance.session = const AuthSession(
+      accessToken: 'test-access-token',
+      refreshToken: 'test-refresh-token',
+      userId: '00000000-0000-4000-8000-000000000001',
+      phone: '+919800000001',
+    );
+
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/profile/photo') {
+        return http.Response('''
+          {"profile":{
+            "profile_photo_url":"https://storage.example.test/profile.jpg",
+            "updated_at":"2026-12-05T10:00:00Z"
+          }}
+          ''', 200);
+      }
+      return http.Response('{}', 200);
+    });
+    addTearDown(client.close);
+    final service = ProfileService(client: client);
+    final draft =
+        OnboardingDraft()
+          ..fullName = 'Srushti'
+          ..photoBytes = Uint8List.fromList([0xff, 0xd8, 0xff])
+          ..photoPendingUpload = true;
+
+    expect(await service.saveDraft(draft), isTrue);
+    expect(draft.photoPendingUpload, isFalse);
+    expect(
+      Uri.parse(draft.profilePhotoUrl).queryParameters['v'],
+      '2026-12-05T10:00:00Z',
+    );
+  });
+
+  test('saved profile photo refreshes from the authenticated profile', () {
+    final oldPhoto = Uint8List.fromList([1, 2, 3]);
+    final draft =
+        OnboardingDraft()
+          ..photoBytes = oldPhoto
+          ..profilePhotoUrl = 'https://old.example.test/photo.jpg';
+    const updatedAt = '2026-12-05T10:00:00Z';
+
+    ProfileService.applyProfile(draft, {
+      'profile_photo_url': 'https://storage.example.test/photo.jpg',
+      'updated_at': updatedAt,
+    });
+
+    final currentPhoto = Uri.parse(draft.profilePhotoUrl);
+    expect(currentPhoto.host, 'storage.example.test');
+    expect(currentPhoto.queryParameters['v'], updatedAt);
+    expect(draft.photoBytes, isNull);
+
+    final pendingDraft =
+        OnboardingDraft()
+          ..photoBytes = oldPhoto
+          ..profilePhotoUrl = 'https://old.example.test/photo.jpg'
+          ..photoPendingUpload = true;
+    ProfileService.applyProfile(pendingDraft, {
+      'profile_photo_url': 'https://storage.example.test/photo.jpg',
+      'updated_at': updatedAt,
+    });
+    expect(pendingDraft.photoBytes, same(oldPhoto));
+    expect(pendingDraft.profilePhotoUrl, 'https://old.example.test/photo.jpg');
+  });
+
   test('contact number accepts only valid 10-digit Indian mobile numbers', () {
     // Valid 10-digit Indian numbers starting with 6, 7, 8, or 9
     expect(isValidContactNumber('9876543210'), isTrue);
@@ -53,53 +161,59 @@ void main() {
     expect(isValidContactNumber('+44 20 7946 0958'), isFalse);
   });
 
-  test('extractIndianNationalNumber extracts 10 digits without country code duplication', () {
-    expect(extractIndianNationalNumber('+919876543210'), '9876543210');
-    expect(extractIndianNationalNumber('+91 98765 43210'), '9876543210');
-    expect(extractIndianNationalNumber('09876543210'), '9876543210');
-    expect(extractIndianNationalNumber('9876543210'), '9876543210');
-    expect(extractIndianNationalNumber('919876543210'), '9876543210');
-    expect(extractIndianNationalNumber(''), '');
-  });
+  test(
+    'extractIndianNationalNumber extracts 10 digits without country code duplication',
+    () {
+      expect(extractIndianNationalNumber('+919876543210'), '9876543210');
+      expect(extractIndianNationalNumber('+91 98765 43210'), '9876543210');
+      expect(extractIndianNationalNumber('09876543210'), '9876543210');
+      expect(extractIndianNationalNumber('9876543210'), '9876543210');
+      expect(extractIndianNationalNumber('919876543210'), '9876543210');
+      expect(extractIndianNationalNumber(''), '');
+    },
+  );
 
-  test('IndianMobileNumberFormatter enforces digitsOnly, 10-digit limit, and handles paste', () {
-    const formatter = IndianMobileNumberFormatter();
+  test(
+    'IndianMobileNumberFormatter enforces digitsOnly, 10-digit limit, and handles paste',
+    () {
+      const formatter = IndianMobileNumberFormatter();
 
-    // Normal typing of digits
-    final typed = formatter.formatEditUpdate(
-      TextEditingValue.empty,
-      const TextEditingValue(text: '98765'),
-    );
-    expect(typed.text, '98765');
+      // Normal typing of digits
+      final typed = formatter.formatEditUpdate(
+        TextEditingValue.empty,
+        const TextEditingValue(text: '98765'),
+      );
+      expect(typed.text, '98765');
 
-    // Reject non-numeric characters
-    final withLetters = formatter.formatEditUpdate(
-      TextEditingValue.empty,
-      const TextEditingValue(text: 'abc98765xyz'),
-    );
-    expect(withLetters.text, '98765');
+      // Reject non-numeric characters
+      final withLetters = formatter.formatEditUpdate(
+        TextEditingValue.empty,
+        const TextEditingValue(text: 'abc98765xyz'),
+      );
+      expect(withLetters.text, '98765');
 
-    // Caps at 10 digits
-    final overLimit = formatter.formatEditUpdate(
-      TextEditingValue.empty,
-      const TextEditingValue(text: '9876543210999'),
-    );
-    expect(overLimit.text, '9876543210');
+      // Caps at 10 digits
+      final overLimit = formatter.formatEditUpdate(
+        TextEditingValue.empty,
+        const TextEditingValue(text: '9876543210999'),
+      );
+      expect(overLimit.text, '9876543210');
 
-    // Pasting number with +91 country code prefix
-    final pastedWithCountryCode = formatter.formatEditUpdate(
-      TextEditingValue.empty,
-      const TextEditingValue(text: '+91 98765 43210'),
-    );
-    expect(pastedWithCountryCode.text, '9876543210');
+      // Pasting number with +91 country code prefix
+      final pastedWithCountryCode = formatter.formatEditUpdate(
+        TextEditingValue.empty,
+        const TextEditingValue(text: '+91 98765 43210'),
+      );
+      expect(pastedWithCountryCode.text, '9876543210');
 
-    // Pasting number with trunk 0 prefix
-    final pastedWithTrunk = formatter.formatEditUpdate(
-      TextEditingValue.empty,
-      const TextEditingValue(text: '09876543210'),
-    );
-    expect(pastedWithTrunk.text, '9876543210');
-  });
+      // Pasting number with trunk 0 prefix
+      final pastedWithTrunk = formatter.formatEditUpdate(
+        TextEditingValue.empty,
+        const TextEditingValue(text: '09876543210'),
+      );
+      expect(pastedWithTrunk.text, '9876543210');
+    },
+  );
 
   test('country and state changes clear the child selections', () {
     final catalog = LocationCatalog.parse('''
@@ -398,17 +512,14 @@ void main() {
       state: 'Karnataka',
       district: 'Dharwad',
     );
-    expect(
-      lookup?.items.map((item) => item.label).toList(),
-      [
-        '69 - Navalgund',
-        '70 - Kundgol',
-        '71 - Dharwad',
-        '72 - Hubli-Dharwad-East(SC)',
-        '73 - Hubli-Dharwad-Central',
-        '74 - Hubli-Dharwad- West',
-        '75 - Kalghatgi',
-      ],
-    );
+    expect(lookup?.items.map((item) => item.label).toList(), [
+      '69 - Navalgund',
+      '70 - Kundgol',
+      '71 - Dharwad',
+      '72 - Hubli-Dharwad-East(SC)',
+      '73 - Hubli-Dharwad-Central',
+      '74 - Hubli-Dharwad- West',
+      '75 - Kalghatgi',
+    ]);
   });
 }

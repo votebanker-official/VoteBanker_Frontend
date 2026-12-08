@@ -190,9 +190,53 @@ void main() {
 
     await _tapLabel(tester, 'Skip');
 
-    expect(find.text('My Website'), findsOneWidget);
+    expect(find.text('Additional Leader Profile Details'), findsOneWidget);
     expect(AuthService.instance.session?.userId, 'admin-user');
     expect(AdminAccess.instance.showInSidebar, isTrue);
+  });
+
+  testWidgets('skipping Profile retains the draft and opens the next step', (
+    tester,
+  ) async {
+    final previousSession = AuthService.instance.session;
+    final previousOpenProfile = AuthService.instance.openProfileAfterLogin;
+    addTearDown(() {
+      AuthService.instance.session = previousSession;
+      AuthService.instance.openProfileAfterLogin = previousOpenProfile;
+    });
+    AuthService.instance
+      ..session = null
+      ..openProfileAfterLogin = false;
+
+    final controller = OnboardingController();
+    controller.draft
+      ..leaderName = 'Saved Leader'
+      ..party = 'Saved Party'
+      ..profilePhotoUrl = 'https://storage.example/profile.jpg'
+      ..websiteTemplate = 'professional';
+    addTearDown(controller.dispose);
+    await _setSurface(tester, const Size(390, 844));
+    await tester.pumpWidget(VoteBankerApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await _tapLabel(tester, 'Skip');
+    await tester.pumpAndSettle();
+    await _tapLabel(tester, 'Skip');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Additional Leader Profile Details'), findsOneWidget);
+    expect(controller.draft.leaderName, 'Saved Leader');
+    expect(controller.draft.party, 'Saved Party');
+    expect(
+      controller.draft.profilePhotoUrl,
+      'https://storage.example/profile.jpg',
+    );
+    expect(controller.draft.websiteTemplate, 'professional');
+    expect(
+      controller.websiteBuilder.profilePhoto.url,
+      'https://storage.example/profile.jpg',
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('country, state, and district dropdowns stay dependent', (

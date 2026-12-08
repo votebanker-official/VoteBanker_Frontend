@@ -57,15 +57,27 @@ class AdminService {
     String path, [
     Map<String, dynamic>? body,
   ]) async {
-    var session = AuthService.instance.session;
-    if (session == null) throw const AdminApiException(401, 'unauthorized');
-    final response = await _request(method, path, session.accessToken, body);
+    final initialSession = AuthService.instance.session;
+    if (initialSession == null) {
+      throw const AdminApiException(401, 'unauthorized');
+    }
+    final response = await _request(
+      method,
+      path,
+      initialSession.accessToken,
+      body,
+    );
     if (response.statusCode != 401) return response;
     final refreshed = await AuthService.instance.refreshSession();
     if (!refreshed) return response;
-    session = AuthService.instance.session;
+    final session = AuthService.instance.session;
     if (session == null) return response;
-    return _request(method, path, session.accessToken, body);
+    final retry = await _request(method, path, session.accessToken, body);
+    if (retry.statusCode == 401 &&
+        AuthService.instance.session?.accessToken == session.accessToken) {
+      await AuthService.instance.clearSession();
+    }
+    return retry;
   }
 
   Future<http.Response> _request(
@@ -89,7 +101,7 @@ class AdminService {
             body: jsonEncode(body ?? {}),
           ),
           _ => http.get(uri, headers: headers),
-        }.timeout(const Duration(seconds: 25));
+        }.timeout(const Duration(seconds: 10));
         if (response.statusCode == 404) continue;
         return response;
       } catch (err) {

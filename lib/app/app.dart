@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter/scheduler.dart';
 
 import '../core/services/auth_browser.dart';
 import '../core/services/auth_service.dart';
@@ -221,27 +220,11 @@ class _AppRouteObserver extends NavigatorObserver {
   final ValueNotifier<String?> activeRouteName;
   final ValueNotifier<bool> activeRouteShowsMobileNavigation;
   bool _disposed = false;
-  String? _pendingRouteName;
-  bool? _pendingShowsMobileNavigation;
-  bool _routeUpdateScheduled = false;
+  String? _currentRouteName;
+  int _updateGeneration = 0;
 
   void dispose() {
     _disposed = true;
-  }
-
-  void _flushRouteState() {
-    if (_disposed) return;
-    final normalized = _pendingRouteName;
-    final showsMobileNavigation = _pendingShowsMobileNavigation;
-    _pendingRouteName = null;
-    _pendingShowsMobileNavigation = null;
-    if (normalized == null || showsMobileNavigation == null) return;
-    if (activeRouteName.value != normalized) {
-      activeRouteName.value = normalized;
-    }
-    if (activeRouteShowsMobileNavigation.value != showsMobileNavigation) {
-      activeRouteShowsMobileNavigation.value = showsMobileNavigation;
-    }
   }
 
   void _update(Route<dynamic>? route) {
@@ -255,20 +238,13 @@ class _AppRouteObserver extends NavigatorObserver {
         AppRoutes.showsMobileNavigation(normalized) &&
         (normalized != AppRoutes.website ||
             args == AppRoutes.mobileNavigationArgument);
-
-    _pendingRouteName = normalized;
-    _pendingShowsMobileNavigation = showsMobileNavigation;
-
-    final phase = SchedulerBinding.instance.schedulerPhase;
-    if (phase == SchedulerPhase.idle) {
-      _flushRouteState();
-    } else if (!_routeUpdateScheduled) {
-      _routeUpdateScheduled = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _routeUpdateScheduled = false;
-        _flushRouteState();
-      });
-    }
+    _currentRouteName = normalized;
+    final generation = ++_updateGeneration;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_disposed || generation != _updateGeneration) return;
+      activeRouteName.value = normalized;
+      activeRouteShowsMobileNavigation.value = showsMobileNavigation;
+    });
   }
 
   @override
@@ -294,7 +270,7 @@ class _AppRouteObserver extends NavigatorObserver {
     super.didRemove(route, previousRoute);
     final name = route.settings.name;
     if (name != null &&
-        activeRouteName.value == AppRouter.normalizeRouteName(name)) {
+        _currentRouteName == AppRouter.normalizeRouteName(name)) {
       _update(previousRoute);
     }
   }

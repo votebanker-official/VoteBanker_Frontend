@@ -159,7 +159,7 @@ class _DomainSearchScreenState extends State<DomainSearchScreen> {
 
   void _skipDomain() {
     _commit();
-    AppRouter.open(context, AppRoutes.speechPreview);
+    AppRouter.open(context, AppRoutes.social);
   }
 
   String _errorMessage(AppLocalizations l10n, String code) {
@@ -262,136 +262,137 @@ class _DomainSearchScreenState extends State<DomainSearchScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                              l10n.domainTitle,
-                              style: TextStyle(
-                                color: DomainPickerColors.text,
-                                fontSize: constraints.maxWidth < 700 ? 26 : 32,
-                                fontWeight: FontWeight.w800,
-                                height: 1.15,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            _DomainArtBanner(
-                              compact: constraints.maxWidth < 700,
-                            ),
-                            const SizedBox(height: 16),
-                            _DomainSearchBar(
-                              controller: _query,
-                              hint: l10n.searchPlaceholder,
-                              label:
-                                  _searching
-                                      ? l10n.domainSearching
-                                      : l10n.domainSearch,
-                              enabled: !_searching,
-                              onChanged: _onQueryChanged,
-                              onSearch: _search,
-                            ),
-                            if (!typed &&
-                                !_searching &&
-                                _errorCode == null) ...[
-                              const SizedBox(height: 12),
-                              Text(
-                                l10n.domainEmpty,
-                                style: const TextStyle(
-                                  color: DomainPickerColors.muted,
-                                  fontSize: 14,
+                                l10n.domainTitle,
+                                style: TextStyle(
+                                  color: DomainPickerColors.text,
+                                  fontSize:
+                                      constraints.maxWidth < 700 ? 26 : 32,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.15,
                                 ),
                               ),
-                            ],
-                            const SizedBox(height: 18),
-                            if (_searching)
-                              const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 24),
-                                child: Center(
-                                  child: CircularProgressIndicator(
-                                    color: DomainPickerColors.blue,
+                              const SizedBox(height: 14),
+                              _DomainArtBanner(
+                                compact: constraints.maxWidth < 700,
+                              ),
+                              const SizedBox(height: 16),
+                              _DomainSearchBar(
+                                controller: _query,
+                                hint: l10n.searchPlaceholder,
+                                label:
+                                    _searching
+                                        ? l10n.domainSearching
+                                        : l10n.domainSearch,
+                                enabled: !_searching,
+                                onChanged: _onQueryChanged,
+                                onSearch: _search,
+                              ),
+                              if (!typed &&
+                                  !_searching &&
+                                  _errorCode == null) ...[
+                                const SizedBox(height: 12),
+                                Text(
+                                  l10n.domainEmpty,
+                                  style: const TextStyle(
+                                    color: DomainPickerColors.muted,
+                                    fontSize: 14,
                                   ),
                                 ),
-                              )
-                            else if (_errorCode != null) ...[
-                              Text(
-                                _errorMessage(l10n, _errorCode!),
-                                style: AppTextStyles.muted(
-                                  context,
-                                ).copyWith(color: palette.danger),
-                              ),
-                              const SizedBox(height: 8),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: TextButton(
-                                  onPressed: _search,
-                                  child: Text(l10n.domainRetry),
-                                ),
-                              ),
-                            ] else if (typed && _lastSearched == null)
-                              Text(
-                                l10n.domainSearchHint,
-                                style: const TextStyle(
-                                  color: DomainPickerColors.muted,
-                                ),
-                              )
-                            else if (typed && visibleResults.isEmpty)
-                              Text(
-                                l10n.domainNoResults,
-                                style: const TextStyle(
-                                  color: DomainPickerColors.muted,
-                                ),
-                              )
-                            else if (typed)
-                              _DomainGrid(
-                                maxWidth: constraints.maxWidth,
-                                children: [
-                                  for (final item in visibleResults)
-                                    DomainResultCard(
-                                      compact: constraints.maxWidth < 700,
-                                      domain: item.name,
-                                      availability: _availabilityLabel(
-                                        l10n,
-                                        item,
-                                      ),
-                                      availabilityColor: _availabilityColor(
-                                        item,
-                                      ),
-                                      registrationLabel:
-                                          l10n.domainRegistration,
-                                      registrationPrice:
-                                          _priced(
-                                            l10n,
-                                            item.priceAmount,
-                                            item.priceCurrency,
-                                          ) ??
-                                          '',
-                                      renewalLabel: l10n.domainRenewal,
-                                      renewalPrice:
-                                          _priced(
-                                            l10n,
-                                            item.renewalPriceAmount,
-                                            item.renewalPriceCurrency,
-                                          ) ??
-                                          '',
-                                      premiumLabel:
-                                          item.isPremium
-                                              ? l10n.premiumDomain
-                                              : null,
-                                      actionLabel: l10n.selectDomain,
-                                      selected:
-                                          draft.selectedDomain == item.name,
-                                      canSelect: item.available,
-                                      onAdd:
-                                          item.available
-                                              ? () => _select(item.name)
-                                              : null,
+                              ],
+                              const SizedBox(height: 18),
+                              if (_searching)
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 24),
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      color: DomainPickerColors.blue,
                                     ),
-                                ],
-                              ),
-                            const SizedBox(height: 16),
-                            _DomainTip(text: l10n.domainTip),
-                          ],
+                                  ),
+                                )
+                              else if (_errorCode != null) ...[
+                                Text(
+                                  _errorMessage(l10n, _errorCode!),
+                                  style: AppTextStyles.muted(
+                                    context,
+                                  ).copyWith(color: palette.danger),
+                                ),
+                                const SizedBox(height: 8),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: TextButton(
+                                    onPressed: _search,
+                                    child: Text(l10n.domainRetry),
+                                  ),
+                                ),
+                              ] else if (typed && _lastSearched == null)
+                                Text(
+                                  l10n.domainSearchHint,
+                                  style: const TextStyle(
+                                    color: DomainPickerColors.muted,
+                                  ),
+                                )
+                              else if (typed && visibleResults.isEmpty)
+                                Text(
+                                  l10n.domainNoResults,
+                                  style: const TextStyle(
+                                    color: DomainPickerColors.muted,
+                                  ),
+                                )
+                              else if (typed)
+                                _DomainGrid(
+                                  maxWidth: constraints.maxWidth,
+                                  children: [
+                                    for (final item in visibleResults)
+                                      DomainResultCard(
+                                        compact: constraints.maxWidth < 700,
+                                        domain: item.name,
+                                        availability: _availabilityLabel(
+                                          l10n,
+                                          item,
+                                        ),
+                                        availabilityColor: _availabilityColor(
+                                          item,
+                                        ),
+                                        registrationLabel:
+                                            l10n.domainRegistration,
+                                        registrationPrice:
+                                            _priced(
+                                              l10n,
+                                              item.priceAmount,
+                                              item.priceCurrency,
+                                            ) ??
+                                            '',
+                                        renewalLabel: l10n.domainRenewal,
+                                        renewalPrice:
+                                            _priced(
+                                              l10n,
+                                              item.renewalPriceAmount,
+                                              item.renewalPriceCurrency,
+                                            ) ??
+                                            '',
+                                        premiumLabel:
+                                            item.isPremium
+                                                ? l10n.premiumDomain
+                                                : null,
+                                        actionLabel: l10n.selectDomain,
+                                        selected:
+                                            draft.selectedDomain == item.name,
+                                        canSelect: item.available,
+                                        onAdd:
+                                            item.available
+                                                ? () => _select(item.name)
+                                                : null,
+                                      ),
+                                  ],
+                                ),
+                              const SizedBox(height: 16),
+                              _DomainTip(text: l10n.domainTip),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
                 ),
                 _DomainFooter(
                   backLabel: l10n.back,

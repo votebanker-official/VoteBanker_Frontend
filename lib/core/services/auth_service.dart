@@ -501,7 +501,11 @@ class AuthService {
   /// Replaces an expired access token. Returns false when the refresh token is rejected.
   Future<bool> refreshSession() async {
     final current = session;
-    if (current == null || current.refreshToken.trim().isEmpty) return false;
+    if (current == null) return false;
+    if (current.refreshToken.trim().isEmpty) {
+      await _clearLocalSession();
+      return false;
+    }
     try {
       final body = await _post('/api/auth/session/refresh', {
         'refresh_token': current.refreshToken,
@@ -530,6 +534,15 @@ class AuthService {
       session = result;
       await _persist(result);
       return true;
+    } on AuthException catch (error) {
+      if (error.code == 'unauthorized' ||
+          error.code == 'invalid_credentials' ||
+          error.code == 'token_expired' ||
+          error.code == 'session_expired' ||
+          error.code == 'invalid_token') {
+        await _clearLocalSession();
+      }
+      return false;
     } catch (_) {
       return false;
     }
@@ -558,6 +571,12 @@ class AuthService {
     session = null;
     _notifySessionCleared();
     await _clearSavedSession();
+  }
+
+  /// Clears all local auth state without calling the API. Used when a 401 is
+  /// received — the session is already invalid, so no round-trip is needed.
+  Future<void> clearSession() async {
+    await _clearLocalSession();
   }
 
   Future<void> _clearSavedSession() async {
@@ -625,7 +644,7 @@ class AuthService {
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode(payload),
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 10));
     } on TimeoutException {
       throw const AuthException(
         'timeout',
@@ -648,7 +667,10 @@ class AuthService {
 
     if (response.statusCode >= 200 && response.statusCode < 300) return body;
 
-    final code = (body['error'] as String?) ?? 'server_error';
+    final code =
+        response.statusCode == 401
+            ? 'unauthorized'
+            : (body['error'] as String?) ?? 'server_error';
     throw AuthException(code, _messageFor(code));
   }
 

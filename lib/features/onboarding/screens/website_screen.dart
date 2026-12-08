@@ -355,8 +355,7 @@ class _WebsiteScreenState extends State<WebsiteScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: CircularSkipButton(
-                    onPressed:
-                        () => AppRouter.open(context, AppRoutes.speechPreview),
+                    onPressed: () => AppRouter.open(context, AppRoutes.domain),
                   ),
                 ),
               ],

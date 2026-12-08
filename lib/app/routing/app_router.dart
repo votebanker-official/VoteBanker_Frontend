@@ -80,6 +80,7 @@ abstract final class AppRouter {
     AppRoutes.resetSuccess,
     AppRoutes.authCallback,
     AppRoutes.otp,
+    AppRoutes.socialIntegration,
     AppRoutes.about,
     AppRoutes.privacyPolicy,
     AppRoutes.helpCenter,
